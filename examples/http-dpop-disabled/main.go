@@ -24,10 +24,12 @@ type CustomClaims struct {
 
 // Validate implements validator.CustomClaims.
 func (c *CustomClaims) Validate(ctx context.Context) error {
+	_ = "STUB: not implemented"
+
+	// handler demonstrates DPoP Disabled mode - ONLY accepts Bearer tokens
 	return nil
 }
 
-// handler demonstrates DPoP Disabled mode - ONLY accepts Bearer tokens
 var handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 	claims, err := jwtmiddleware.GetClaims[*validator.ValidatedClaims](r.Context())
 	if err != nil {

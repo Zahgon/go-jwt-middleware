@@ -4,10 +4,8 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
-	"time"
 
 	jwtmiddleware "github.com/auth0/go-jwt-middleware/v3"
-	"github.com/auth0/go-jwt-middleware/v3/jwks"
 	"github.com/auth0/go-jwt-middleware/v3/validator"
 )
 
@@ -42,39 +40,21 @@ var handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 })
 
 func setupHandler(issuers []string, audience []string) http.Handler {
+	_ = "STUB: not implemented"
 	// Use MultiIssuerProvider to handle multiple issuers
 	// Default maxProviders is 100, which is optimal for most MCD scenarios
 	// For 1000+ issuers, consider using Redis cache (see http-multi-issuer-redis-example)
-	provider, err := jwks.NewMultiIssuerProvider(
-		jwks.WithMultiIssuerCacheTTL(5 * time.Minute),
-		// Optional: Customize max providers limit
-		// jwks.WithMaxProviders(500), // For large-scale apps with 500+ issuers
-	)
-	if err != nil {
-		log.Fatalf("failed to create multi-issuer jwks provider: %v", err)
-	}
-
-	// Set up the validator with multiple issuers
-	jwtValidator, err := validator.New(
-		validator.WithKeyFunc(provider.KeyFunc),
-		validator.WithAlgorithm(validator.RS256),
-		validator.WithIssuers(issuers), // Multiple issuers
-		validator.WithAudiences(audience),
-	)
-	if err != nil {
-		log.Fatalf("failed to set up the validator: %v", err)
-	}
-
-	// Set up the middleware using pure options pattern
-	middleware, err := jwtmiddleware.New(
-		jwtmiddleware.WithValidator(jwtValidator),
-	)
-	if err != nil {
-		log.Fatalf("failed to set up the middleware: %v", err)
-	}
-
-	return middleware.CheckJWT(handler)
+	return *new(http.Handler)
 }
+
+// Optional: Customize max providers limit
+// jwks.WithMaxProviders(500), // For large-scale apps with 500+ issuers
+
+// Set up the validator with multiple issuers
+
+// Multiple issuers
+
+// Set up the middleware using pure options pattern
 
 func main() {
 	// Configure multiple issuers - tokens from any of these issuers will be accepted

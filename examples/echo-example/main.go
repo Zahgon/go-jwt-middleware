@@ -2,10 +2,7 @@ package main
 
 import (
 	"log"
-	"net/http"
 
-	jwtmiddleware "github.com/auth0/go-jwt-middleware/v3"
-	"github.com/auth0/go-jwt-middleware/v3/validator"
 	"github.com/labstack/echo/v4"
 )
 
@@ -40,47 +37,9 @@ import (
 //	  "shouldReject": true
 //	}
 
-func setupRouter() *echo.Echo {
-	app := echo.New()
+func setupRouter() *echo.Echo { _ = "STUB: not implemented"; return nil }
 
-	app.GET("/api/public", func(ctx echo.Context) error {
-		return ctx.JSON(http.StatusOK, map[string]string{"message": "Hello from a public endpoint!"})
-	})
-
-	app.GET("/api/private", func(ctx echo.Context) error {
-		// Modern type-safe claims retrieval using generics
-		claims, err := jwtmiddleware.GetClaims[*validator.ValidatedClaims](ctx.Request().Context())
-		if err != nil {
-			ctx.JSON(
-				http.StatusInternalServerError,
-				map[string]string{"message": "Failed to get validated JWT claims."},
-			)
-			return nil
-		}
-
-		customClaims, ok := claims.CustomClaims.(*CustomClaimsExample)
-		if !ok {
-			ctx.JSON(
-				http.StatusInternalServerError,
-				map[string]string{"message": "Failed to cast custom JWT claims to specific type."},
-			)
-			return nil
-		}
-
-		if len(customClaims.Username) == 0 {
-			ctx.JSON(
-				http.StatusBadRequest,
-				map[string]string{"message": "Username in JWT claims was empty."},
-			)
-			return nil
-		}
-
-		ctx.JSON(http.StatusOK, claims)
-		return nil
-	}, checkJWT)
-
-	return app
-}
+// Modern type-safe claims retrieval using generics
 
 func main() {
 	app := setupRouter()

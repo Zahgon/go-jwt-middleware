@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"encoding/json"
-	"fmt"
 	"log"
 	"net/http"
 	"time"
@@ -13,7 +12,6 @@ import (
 	jwtmiddleware "github.com/auth0/go-jwt-middleware/v3"
 	"github.com/auth0/go-jwt-middleware/v3/jwks"
 	"github.com/auth0/go-jwt-middleware/v3/validator"
-	"github.com/lestrrat-go/jwx/v3/jwk"
 )
 
 // RedisCache implements the jwks.Cache interface using Redis as the backing store.
@@ -27,79 +25,40 @@ type RedisCache struct {
 
 // NewRedisCache creates a new Redis-backed cache for JWKS.
 func NewRedisCache(redisAddr string, ttl time.Duration, httpClient *http.Client) (*RedisCache, error) {
-	client := redis.NewClient(&redis.Options{
-		Addr:     redisAddr,
-		Password: "", // no password set
-		DB:       0,  // use default DB
-	})
-
-	// Test connection
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-	if err := client.Ping(ctx).Err(); err != nil {
-		return nil, fmt.Errorf("failed to connect to Redis: %w", err)
-	}
-
-	if httpClient == nil {
-		httpClient = &http.Client{Timeout: 30 * time.Second}
-	}
-
-	return &RedisCache{
-		client:     client,
-		ttl:        ttl,
-		httpClient: httpClient,
-	}, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
+
+// no password set
+// use default DB
+
+// Test connection
 
 // Get retrieves JWKS from Redis or fetches it if not cached.
 func (c *RedisCache) Get(ctx context.Context, jwksURI string) (jwks.KeySet, error) {
+	_ = "STUB: not implemented"
 	// Try to get from Redis first
-	cached, err := c.client.Get(ctx, jwksURI).Result()
-	if err == nil {
-		// Cache hit - parse the cached JWKS
-		set, err := jwk.Parse([]byte(cached))
-		if err != nil {
-			log.Printf("Failed to parse cached JWKS from Redis: %v", err)
-			// Fall through to fetch fresh JWKS
-		} else {
-			return set, nil
-		}
-	} else if err != redis.Nil {
-		// Redis error (not a cache miss)
-		log.Printf("Redis error: %v", err)
-		// Fall through to fetch from network
-	}
-
-	// Cache miss or error - fetch from network
-	set, err := jwk.Fetch(ctx, jwksURI, jwk.WithHTTPClient(c.httpClient))
-	if err != nil {
-		return nil, fmt.Errorf("could not fetch JWKS: %w", err)
-	}
-
-	// Serialize and cache in Redis
-	jsonData, err := json.Marshal(set)
-	if err != nil {
-		log.Printf("Failed to marshal JWKS for caching: %v", err)
-		// Return the set anyway, just don't cache it
-		return set, nil
-	}
-
-	// Store in Redis with TTL (fire and forget - don't block on cache write)
-	go func() {
-		cacheCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-		defer cancel()
-		if err := c.client.Set(cacheCtx, jwksURI, jsonData, c.ttl).Err(); err != nil {
-			log.Printf("Failed to cache JWKS in Redis: %v", err)
-		}
-	}()
-
-	return set, nil
+	return *new(jwks.KeySet), nil
 }
+
+// Cache hit - parse the cached JWKS
+
+// Fall through to fetch fresh JWKS
+
+// Redis error (not a cache miss)
+
+// Fall through to fetch from network
+
+// Cache miss or error - fetch from network
+
+// Serialize and cache in Redis
+
+// Return the set anyway, just don't cache it
+
+// Store in Redis with TTL (fire and forget - don't block on cache write)
 
 // Close closes the Redis connection.
-func (c *RedisCache) Close() error {
-	return c.client.Close()
-}
+func (c *RedisCache) Close() error { _ = "STUB: not implemented"; return nil }
 
 var handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 	// Modern type-safe claims retrieval using generics
@@ -132,6 +91,7 @@ var handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 })
 
 func setupHandler(issuers []string, audience []string, redisCache *RedisCache) http.Handler {
+	_ = "STUB: not implemented"
 	// Use MultiIssuerProvider with Redis cache for large-scale multi-tenant applications
 	// IMPORTANT: For 100+ tenants, using a custom cache like Redis is strongly recommended
 	// to avoid memory issues with the default in-memory cache.
@@ -140,36 +100,17 @@ func setupHandler(issuers []string, audience []string, redisCache *RedisCache) h
 	// - 10-100 issuers: Default settings (maxProviders=100) work well
 	// - 100-1000 issuers: Use Redis + WithMaxProviders(500)
 	// - 1000+ issuers: Use Redis + WithMaxProviders(1000)
-	provider, err := jwks.NewMultiIssuerProvider(
-		jwks.WithMultiIssuerCacheTTL(15*time.Minute),
-		jwks.WithMultiIssuerCache(redisCache), // Use Redis cache for all issuers
-		jwks.WithMaxProviders(1000),           // Limit in-memory providers for large scale
-	)
-	if err != nil {
-		log.Fatalf("failed to create multi-issuer jwks provider: %v", err)
-	}
-
-	// Set up the validator with multiple issuers
-	jwtValidator, err := validator.New(
-		validator.WithKeyFunc(provider.KeyFunc),
-		validator.WithAlgorithm(validator.RS256),
-		validator.WithIssuers(issuers), // Multiple issuers
-		validator.WithAudiences(audience),
-	)
-	if err != nil {
-		log.Fatalf("failed to set up the validator: %v", err)
-	}
-
-	// Set up the middleware using pure options pattern
-	middleware, err := jwtmiddleware.New(
-		jwtmiddleware.WithValidator(jwtValidator),
-	)
-	if err != nil {
-		log.Fatalf("failed to set up the middleware: %v", err)
-	}
-
-	return middleware.CheckJWT(handler)
+	return *new(http.Handler)
 }
+
+// Use Redis cache for all issuers
+// Limit in-memory providers for large scale
+
+// Set up the validator with multiple issuers
+
+// Multiple issuers
+
+// Set up the middleware using pure options pattern
 
 func main() {
 	// Create Redis cache for JWKS

@@ -2,17 +2,14 @@ package main
 
 import (
 	"context"
-	"fmt"
 	"log"
 	"net"
 
 	"google.golang.org/grpc"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
 
+	pb "github.com/auth0/go-jwt-middleware/v3/examples/grpc-example/proto"
 	jwtgrpc "github.com/auth0/go-jwt-middleware/v3/integrations/grpc"
 	"github.com/auth0/go-jwt-middleware/v3/validator"
-	pb "github.com/auth0/go-jwt-middleware/v3/examples/grpc-example/proto"
 )
 
 var (
@@ -29,28 +26,17 @@ type server struct {
 
 // SayHello returns a greeting. Requires authentication.
 func (s *server) SayHello(ctx context.Context, in *pb.HelloRequest) (*pb.HelloReply, error) {
+	_ = "STUB: not implemented"
 	// Retrieve validated JWT claims from context
-	claims, err := jwtgrpc.GetClaims[*validator.ValidatedClaims](ctx)
-	if err != nil {
-		return nil, status.Error(codes.Internal, "failed to get claims")
-	}
-
-	// Use the subject from the JWT
-	authenticatedAs := claims.RegisteredClaims.Subject
-	if authenticatedAs == "" {
-		authenticatedAs = "anonymous"
-	}
-
-	message := fmt.Sprintf("Hello %s!", in.GetName())
-	return &pb.HelloReply{
-		Message:         message,
-		AuthenticatedAs: authenticatedAs,
-	}, nil
+	return nil, nil
 }
+
+// Use the subject from the JWT
 
 // HealthCheck returns server status. No authentication required.
 func (s *server) HealthCheck(ctx context.Context, in *pb.HealthCheckRequest) (*pb.HealthCheckReply, error) {
-	return &pb.HealthCheckReply{Status: "healthy"}, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 func main() {
@@ -96,7 +82,7 @@ func main() {
 	log.Printf("gRPC server listening on %s", port)
 	log.Printf("- /greeter.Greeter/SayHello requires JWT authentication")
 	log.Printf("- /greeter.Greeter/HealthCheck is public")
-	
+
 	if err := grpcServer.Serve(lis); err != nil {
 		log.Fatalf("Failed to serve: %v", err)
 	}

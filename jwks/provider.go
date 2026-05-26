@@ -2,19 +2,13 @@ package jwks
 
 import (
 	"context"
-	"fmt"
-	"io"
 	"net/http"
 	"net/url"
-	"strconv"
-	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
 
 	"github.com/lestrrat-go/jwx/v3/jwk"
-
-	"github.com/auth0/go-jwt-middleware/v3/internal/oidc"
 )
 
 // KeySet represents a set of JSON Web Keys.
@@ -54,56 +48,25 @@ type Provider struct {
 //	    jwks.WithCustomClient(myHTTPClient),
 //	)
 func NewProvider(opts ...ProviderOption) (*Provider, error) {
-	p := &Provider{
-		Client: &http.Client{Timeout: 30 * time.Second},
-	}
-
-	// Apply all options
-	for _, opt := range opts {
-		if err := opt(p); err != nil {
-			return nil, fmt.Errorf("invalid option: %w", err)
-		}
-	}
-
-	// Validate required fields
-	if p.IssuerURL == nil {
-		return nil, fmt.Errorf("issuer URL is required (use WithIssuerURL)")
-	}
-
-	return p, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
+
+// Apply all options
+
+// Validate required fields
 
 // KeyFunc adheres to the keyFunc signature that the Validator requires.
 // While it returns an interface to adhere to keyFunc, as long as the
 // error is nil the type will be jwk.Set.
 func (p *Provider) KeyFunc(ctx context.Context) (any, error) {
-	jwksURI := p.CustomJWKSURI
-	if jwksURI == nil {
-		// Fetch OIDC discovery metadata with MCD double-validation
-		wkEndpoints, err := oidc.GetWellKnownEndpointsFromIssuerURL(
-			ctx,
-			p.Client,
-			*p.IssuerURL,
-			p.IssuerURL.String(),
-		)
-		if err != nil {
-			return nil, err
-		}
-
-		jwksURI, err = url.Parse(wkEndpoints.JWKSURI)
-		if err != nil {
-			return nil, fmt.Errorf("could not parse JWKS URI from well known endpoints: %w", err)
-		}
-	}
-
-	// Fetch JWKS using jwx
-	set, err := jwk.Fetch(ctx, jwksURI.String(), jwk.WithHTTPClient(p.Client))
-	if err != nil {
-		return nil, fmt.Errorf("could not fetch JWKS: %w", err)
-	}
-
-	return set, nil
+	_ = "STUB: not implemented"
+	return *new(any), nil
 }
+
+// Fetch OIDC discovery metadata with MCD double-validation
+
+// Fetch JWKS using jwx
 
 // jwxCache wraps jwx's Cache to implement our Cache interface with proper concurrency handling.
 // This adapter allows us to swap out the underlying cache implementation.
@@ -123,124 +86,58 @@ type cachedJWKS struct {
 }
 
 func (c *jwxCache) Get(ctx context.Context, jwksURI string) (KeySet, error) {
-	now := time.Now()
+	_ = "STUB: not implemented"
 
 	// Fast path: check if we have a valid cached entry
-	c.cacheMu.RLock()
-	cached, exists := c.cache[jwksURI]
-	if exists && now.Before(cached.expiresAt) {
-		// Cache hit - read while holding lock to avoid race
-		result := cached.set
-		shouldRefresh := now.After(cached.refreshAt)
-		c.cacheMu.RUnlock()
-
-		// Trigger background refresh if in refresh window and not already refreshing
-		if shouldRefresh && cached.refreshing.CompareAndSwap(false, true) {
-			go c.backgroundRefresh(jwksURI, cached)
-		}
-
-		return result, nil
-	}
-	c.cacheMu.RUnlock()
-
-	// Cache miss or expired - need to fetch
-	// Ensure the entry exists before we lock it
-	if !exists {
-		c.cacheMu.Lock()
-		cached, exists = c.cache[jwksURI]
-		if !exists {
-			cached = &cachedJWKS{}
-			c.cache[jwksURI] = cached
-		}
-		c.cacheMu.Unlock()
-	}
-
-	// Lock the specific URI's fetch mutex to prevent concurrent fetches
-	cached.fetchMu.Lock()
-	defer cached.fetchMu.Unlock()
-
-	// Refresh timestamp after acquiring lock - the original `now` may be stale
-	// if we waited for another goroutine that already refreshed the cache.
-	now = time.Now()
-
-	// Double-check after acquiring fetch lock - another goroutine may have fetched
-	// Must also check with cacheMu.RLock to avoid race with writes
-	c.cacheMu.RLock()
-	isValid := now.Before(cached.expiresAt)
-	result := cached.set
-	c.cacheMu.RUnlock()
-
-	if isValid {
-		return result, nil
-	}
-
-	// Fetch fresh JWKS from network
-	set, cacheTTL, err := c.fetchWithCacheControl(ctx, jwksURI)
-	if err != nil {
-		return nil, fmt.Errorf("could not fetch JWKS: %w", err)
-	}
-
-	// Respect Cache-Control max-age from the JWKS endpoint.
-	// - If max-age > configured TTL: extend to max-age (provider allows longer caching)
-	// - If max-age < configured TTL: shorten to max-age (provider needs faster rotation, e.g. key rollover)
-	// - If no Cache-Control header: use configured TTL as-is
-	effectiveTTL := c.refreshTTL
-	if cacheTTL > 0 {
-		if cacheTTL < c.refreshTTL {
-			effectiveTTL = cacheTTL // IdP wants shorter TTL - respect key rotation signals
-		} else if cacheTTL > c.refreshTTL {
-			effectiveTTL = cacheTTL // IdP allows longer caching - reduce fetch frequency
-		}
-	}
-
-	// Update cache - must hold cacheMu to synchronize with readers in fast path
-	c.cacheMu.Lock()
-	cached.set = set
-	cached.expiresAt = now.Add(effectiveTTL)
-	cached.refreshAt = now.Add(effectiveTTL * 4 / 5) // Refresh at 80% of TTL
-	c.cacheMu.Unlock()
-
-	return set, nil
+	return *new(KeySet), nil
 }
+
+// Cache hit - read while holding lock to avoid race
+
+// Trigger background refresh if in refresh window and not already refreshing
+
+// Cache miss or expired - need to fetch
+// Ensure the entry exists before we lock it
+
+// Lock the specific URI's fetch mutex to prevent concurrent fetches
+
+// Refresh timestamp after acquiring lock - the original `now` may be stale
+// if we waited for another goroutine that already refreshed the cache.
+
+// Double-check after acquiring fetch lock - another goroutine may have fetched
+// Must also check with cacheMu.RLock to avoid race with writes
+
+// Fetch fresh JWKS from network
+
+// Respect Cache-Control max-age from the JWKS endpoint.
+// - If max-age > configured TTL: extend to max-age (provider allows longer caching)
+// - If max-age < configured TTL: shorten to max-age (provider needs faster rotation, e.g. key rollover)
+// - If no Cache-Control header: use configured TTL as-is
+
+// IdP wants shorter TTL - respect key rotation signals
+
+// IdP allows longer caching - reduce fetch frequency
+
+// Update cache - must hold cacheMu to synchronize with readers in fast path
+
+// Refresh at 80% of TTL
 
 // fetchWithCacheControl fetches JWKS and extracts TTL from Cache-Control headers.
 // Returns the JWKS set, the TTL (or 0 if not present), and any error.
 func (c *jwxCache) fetchWithCacheControl(ctx context.Context, jwksURI string) (jwk.Set, time.Duration, error) {
+	_ = "STUB: not implemented"
 	// Create HTTP request
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, jwksURI, nil)
-	if err != nil {
-		return nil, 0, fmt.Errorf("failed to create request: %w", err)
-	}
-
-	// Execute HTTP request
-	resp, err := c.httpClient.Do(req)
-	if err != nil {
-		return nil, 0, fmt.Errorf("request failed: %w", err)
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return nil, 0, fmt.Errorf("request returned status %d, expected 200", resp.StatusCode)
-	}
-
-	// Parse Cache-Control header for max-age directive
-	var cacheTTL time.Duration
-	if cacheControl := resp.Header.Get("Cache-Control"); cacheControl != "" {
-		cacheTTL = parseCacheControl(cacheControl)
-	}
-
-	// Limit response body size to prevent memory exhaustion attacks
-	// 1MB is generous for JWKS (typically <10KB)
-	limitedBody := io.LimitReader(resp.Body, 1*1024*1024)
-
-	// Parse JWKS from response body
-	set, err := jwk.ParseReader(limitedBody)
-	if err != nil {
-		return nil, 0, fmt.Errorf("failed to parse JWKS: %w", err)
-	}
-
-	return set, cacheTTL, nil
+	return *new(jwk.Set), *new(time.Duration), nil
 }
+
+// Execute HTTP request
+
+// Parse Cache-Control header for max-age directive
+
+// Limit response body size to prevent memory exhaustion attacks
+// 1MB is generous for JWKS (typically <10KB)
+
+// Parse JWKS from response body
 
 // parseCacheControl extracts max-age from Cache-Control header with security validation.
 // Returns 0 if max-age is not present, invalid, or unreasonable.
@@ -250,75 +147,48 @@ func (c *jwxCache) fetchWithCacheControl(ctx context.Context, jwksURI string) (j
 //   - Maximum: 7 days (prevents indefinite caching)
 //   - Only accepts positive integers
 func parseCacheControl(cacheControl string) time.Duration {
-	const (
-		maxAgePrefix = "max-age="
-		minTTL       = 1 * time.Second    // Prevent rapid refresh attacks
-		maxTTL       = 7 * 24 * time.Hour // Prevent indefinite caching (7 days)
-	)
-
-	// Split by comma to handle multiple directives
-	// Handles: "max-age=3600", "public, max-age=3600", "max-age=3600, must-revalidate"
-	directives := strings.Split(cacheControl, ",")
-	for _, directive := range directives {
-		directive = strings.TrimSpace(directive)
-		if strings.HasPrefix(directive, maxAgePrefix) {
-			ageStr := strings.TrimPrefix(directive, maxAgePrefix)
-			seconds, err := strconv.ParseInt(ageStr, 10, 64)
-			if err != nil || seconds <= 0 {
-				continue // Invalid format or negative value
-			}
-
-			ttl := time.Duration(seconds) * time.Second
-
-			// Validate TTL is within reasonable bounds
-			if ttl < minTTL || ttl > maxTTL {
-				return 0 // Reject unreasonable values
-			}
-
-			return ttl
-		}
-	}
-
-	return 0 // No valid max-age directive found
+	_ = "STUB: not implemented"
+	return *new(time.Duration)
 }
+
+// Prevent rapid refresh attacks
+// Prevent indefinite caching (7 days)
+
+// Split by comma to handle multiple directives
+// Handles: "max-age=3600", "public, max-age=3600", "max-age=3600, must-revalidate"
+
+// Invalid format or negative value
+
+// Validate TTL is within reasonable bounds
+
+// Reject unreasonable values
+
+// No valid max-age directive found
 
 // backgroundRefresh refreshes JWKS in the background without blocking requests.
 // This prevents cache expiry from blocking requests by proactively refreshing
 // when the cache reaches 80% of its TTL.
 func (c *jwxCache) backgroundRefresh(jwksURI string, cached *cachedJWKS) {
-	defer cached.refreshing.Store(false)
-
-	// Use a fresh context with timeout for background refresh
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-	defer cancel()
-
-	// Fetch fresh JWKS
-	set, cacheTTL, err := c.fetchWithCacheControl(ctx, jwksURI)
-	if err != nil {
-		return
-	}
-
-	// Respect Cache-Control max-age from the JWKS endpoint.
-	// - If max-age > configured TTL: extend to max-age (provider allows longer caching)
-	// - If max-age < configured TTL: shorten to max-age (provider needs faster rotation, e.g. key rollover)
-	// - If no Cache-Control header: use configured TTL as-is
-	effectiveTTL := c.refreshTTL
-	if cacheTTL > 0 {
-		if cacheTTL < c.refreshTTL {
-			effectiveTTL = cacheTTL // IdP wants shorter TTL - respect key rotation signals
-		} else if cacheTTL > c.refreshTTL {
-			effectiveTTL = cacheTTL // IdP allows longer caching - reduce fetch frequency
-		}
-	}
-
-	// Update cache with fresh data
-	now := time.Now()
-	c.cacheMu.Lock()
-	cached.set = set
-	cached.expiresAt = now.Add(effectiveTTL)
-	cached.refreshAt = now.Add(effectiveTTL * 4 / 5) // Refresh at 80% of TTL
-	c.cacheMu.Unlock()
+	_ = "STUB: not implemented"
+	return
 }
+
+// Use a fresh context with timeout for background refresh
+
+// Fetch fresh JWKS
+
+// Respect Cache-Control max-age from the JWKS endpoint.
+// - If max-age > configured TTL: extend to max-age (provider allows longer caching)
+// - If max-age < configured TTL: shorten to max-age (provider needs faster rotation, e.g. key rollover)
+// - If no Cache-Control header: use configured TTL as-is
+
+// IdP wants shorter TTL - respect key rotation signals
+
+// IdP allows longer caching - reduce fetch frequency
+
+// Update cache with fresh data
+
+// Refresh at 80% of TTL
 
 // CachingProvider handles getting JWKS from the specified IssuerURL
 // and caching them using an underlying cache implementation.
@@ -368,128 +238,51 @@ type CachingProvider struct {
 //
 // Returns an error if the cache cannot be initialized.
 func NewCachingProvider(opts ...any) (*CachingProvider, error) {
-	config := &cachingProviderConfig{
-		httpClient: &http.Client{Timeout: 30 * time.Second},
-		cacheTTL:   15 * time.Minute, // Default to 15 minutes
-	}
-
-	// Apply all options with type switching to support both option types
-	for _, opt := range opts {
-		switch v := opt.(type) {
-		case CachingProviderOption:
-			// Native CachingProviderOption - apply directly
-			if err := v(config); err != nil {
-				return nil, fmt.Errorf("invalid option: %w", err)
-			}
-		case ProviderOption:
-			// ProviderOption - convert to CachingProviderOption
-			tempProvider := &Provider{}
-			if err := v(tempProvider); err != nil {
-				return nil, fmt.Errorf("invalid option: %w", err)
-			}
-
-			// Transfer values from Provider to cachingProviderConfig
-			if tempProvider.IssuerURL != nil {
-				config.issuerURL = tempProvider.IssuerURL
-			}
-			if tempProvider.CustomJWKSURI != nil {
-				config.customJWKSURI = tempProvider.CustomJWKSURI
-			}
-			if tempProvider.Client != nil {
-				config.httpClient = tempProvider.Client
-			}
-		default:
-			return nil, fmt.Errorf("invalid option type: %T (must be ProviderOption or CachingProviderOption)", opt)
-		}
-	}
-
-	// Validate required fields
-	if config.issuerURL == nil {
-		return nil, fmt.Errorf("issuer URL is required (use WithIssuerURL)")
-	}
-
-	cp := &CachingProvider{
-		issuerURL:           config.issuerURL,
-		httpClient:          config.httpClient,
-		strictJWKSURIOrigin: config.strictJWKSURIOrigin,
-	}
-
-	// Pre-set JWKS URI if custom URI provided
-	if config.customJWKSURI != nil {
-		cp.jwksURI = config.customJWKSURI.String()
-	}
-
-	// Use custom cache if provided, otherwise create default jwx cache
-	if config.cache != nil {
-		cp.cache = config.cache
-	} else {
-		// Initialize default jwx cache adapter with simple in-memory caching
-		cp.cache = &jwxCache{
-			httpClient: config.httpClient,
-			cache:      make(map[string]*cachedJWKS),
-			refreshTTL: config.cacheTTL,
-		}
-	}
-
-	return cp, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
+
+// Default to 15 minutes
+
+// Apply all options with type switching to support both option types
+
+// Native CachingProviderOption - apply directly
+
+// ProviderOption - convert to CachingProviderOption
+
+// Transfer values from Provider to cachingProviderConfig
+
+// Validate required fields
+
+// Pre-set JWKS URI if custom URI provided
+
+// Use custom cache if provided, otherwise create default jwx cache
+
+// Initialize default jwx cache adapter with simple in-memory caching
 
 // discoverJWKSURI discovers the JWKS URI from the well-known endpoint.
 // Uses mutex + discovered flag so that transient failures (network blips, IdP 503s)
 // allow retry on subsequent requests, unlike sync.Once which marks as "done" even on error.
 // Performs MCD double-validation: ensures metadata's issuer matches expected issuer.
 func (c *CachingProvider) discoverJWKSURI(ctx context.Context) error {
-	c.jwksURIMu.Lock()
-	defer c.jwksURIMu.Unlock()
-
-	// Another goroutine may have completed discovery while we waited for the lock.
-	if c.discovered {
-		return nil
-	}
-
-	// Fetch OIDC discovery metadata with MCD double-validation
-	discoveryOpts := oidc.DiscoveryOptions{
-		StrictJWKSURIOrigin: c.strictJWKSURIOrigin,
-	}
-	wkEndpoints, err := oidc.GetWellKnownEndpointsFromIssuerURL(
-		ctx,
-		c.httpClient,
-		*c.issuerURL,
-		c.issuerURL.String(),
-		discoveryOpts,
-	)
-	if err != nil {
-		// Do NOT set discovered=true on failure, allowing retry on next request.
-		return fmt.Errorf("failed to discover JWKS URI: %w", err)
-	}
-
-	c.jwksURI = wkEndpoints.JWKSURI
-	c.discovered = true
+	_ = "STUB: not implemented"
 	return nil
 }
 
+// Another goroutine may have completed discovery while we waited for the lock.
+
+// Fetch OIDC discovery metadata with MCD double-validation
+
+// Do NOT set discovered=true on failure, allowing retry on next request.
+
 // getJWKSURI returns the JWKS URI, discovering it if necessary.
 func (c *CachingProvider) getJWKSURI(ctx context.Context) (string, error) {
+	_ = "STUB: not implemented"
 	// Fast path: URI already set (custom URI or already discovered)
-	c.jwksURIMu.Lock()
-	uri := c.jwksURI
-	c.jwksURIMu.Unlock()
-
-	if uri != "" {
-		return uri, nil
-	}
-
-	// Slow path: discover URI (retryable on transient failure)
-	if err := c.discoverJWKSURI(ctx); err != nil {
-		return "", err
-	}
-
-	c.jwksURIMu.Lock()
-	uri = c.jwksURI
-	c.jwksURIMu.Unlock()
-
-	return uri, nil
+	return "", nil
 }
+
+// Slow path: discover URI (retryable on transient failure)
 
 // KeyFunc adheres to the keyFunc signature that the Validator requires.
 // While it returns an interface to adhere to keyFunc, as long as the
@@ -497,12 +290,9 @@ func (c *CachingProvider) getJWKSURI(ctx context.Context) (string, error) {
 //
 // This method is thread-safe and optimized for concurrent access.
 func (c *CachingProvider) KeyFunc(ctx context.Context) (any, error) {
+	_ = "STUB: not implemented"
 	// Get JWKS URI (with lazy discovery and caching)
-	jwksURI, err := c.getJWKSURI(ctx)
-	if err != nil {
-		return nil, err
-	}
-
-	// Get from cache (implements automatic refresh)
-	return c.cache.Get(ctx, jwksURI)
+	return *new(any), nil
 }
+
+// Get from cache (implements automatic refresh)

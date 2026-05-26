@@ -3,10 +3,7 @@ package jwks
 import (
 	"container/list"
 	"context"
-	"errors"
-	"fmt"
 	"net/http"
-	"net/url"
 	"sync"
 	"time"
 
@@ -123,43 +120,17 @@ type providerEntry struct {
 //	    log.Fatal(err)
 //	}
 func NewMultiIssuerProvider(opts ...MultiIssuerProviderOption) (*MultiIssuerProvider, error) {
-	config := &multiIssuerConfig{
-		cacheTTL:     15 * time.Minute, // Default to 15 minutes
-		httpClient:   &http.Client{Timeout: 30 * time.Second},
-		maxProviders: 100, // Default: 100 providers (recommended for MCD scenarios)
-	}
-
-	// Apply all options
-	for _, opt := range opts {
-		if err := opt(config); err != nil {
-			return nil, fmt.Errorf("invalid option: %w", err)
-		}
-	}
-
-	// Build static JWK sets for symmetric issuers
-	staticKeys := make(map[string]jwk.Set)
-	issuerKeyConfigs := make(map[string]*IssuerKeyConfig)
-	for issuer, keyConfig := range config.issuerKeyConfigs {
-		keySet, err := buildSymmetricKeySet(keyConfig.Secret, keyConfig.Algorithm, keyConfig.KeyID)
-		if err != nil {
-			return nil, fmt.Errorf("failed to build key set for issuer %q: %w", issuer, err)
-		}
-		staticKeys[issuer] = keySet
-		issuerKeyConfigs[issuer] = keyConfig
-	}
-
-	return &MultiIssuerProvider{
-		providers:           make(map[string]*providerEntry),
-		lruList:             list.New(),
-		maxProviders:        config.maxProviders,
-		cacheTTL:            config.cacheTTL,
-		httpClient:          config.httpClient,
-		cache:               config.cache,
-		staticKeys:          staticKeys,
-		issuerKeyConfigs:    issuerKeyConfigs,
-		strictJWKSURIOrigin: config.strictJWKSURIOrigin,
-	}, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
+
+// Default to 15 minutes
+
+// Default: 100 providers (recommended for MCD scenarios)
+
+// Apply all options
+
+// Build static JWK sets for symmetric issuers
 
 // KeyFunc adheres to the keyFunc signature that the Validator requires.
 // It automatically routes JWKS requests to the correct issuer based on the
@@ -170,129 +141,54 @@ func NewMultiIssuerProvider(opts ...MultiIssuerProviderOption) (*MultiIssuerProv
 //
 // This method is thread-safe and optimized for concurrent access.
 func (p *MultiIssuerProvider) KeyFunc(ctx context.Context) (any, error) {
+	_ = "STUB: not implemented"
 	// Extract validated issuer from context
-	issuer, ok := validator.IssuerFromContext(ctx)
-	if !ok {
-		return nil, errors.New("issuer not found in context - ensure validator validates issuer before calling keyFunc")
-	}
-
-	// Check for pre-built static key set (symmetric issuers)
-	if keySet, ok := p.staticKeys[issuer]; ok {
-		return keySet, nil
-	}
-
-	// Get or create provider for this issuer (asymmetric / OIDC discovery)
-	entry, err := p.getOrCreateProvider(issuer)
-	if err != nil {
-		return nil, fmt.Errorf("failed to get JWKS provider for issuer %q: %w", issuer, err)
-	}
-
-	// Delegate to the issuer-specific provider
-	return entry.provider.KeyFunc(ctx)
+	return *new(any), nil
 }
+
+// Check for pre-built static key set (symmetric issuers)
+
+// Get or create provider for this issuer (asymmetric / OIDC discovery)
+
+// Delegate to the issuer-specific provider
 
 // getOrCreateProvider retrieves an existing provider for the issuer or creates a new one.
 // Uses double-checked locking for optimal performance and thread safety.
 // Implements LRU eviction when maxProviders limit is reached.
 func (p *MultiIssuerProvider) getOrCreateProvider(issuer string) (*providerEntry, error) {
+	_ = "STUB: not implemented"
 	// Fast path: check if provider exists (read lock)
-	p.mu.RLock()
-	entry, exists := p.providers[issuer]
-	p.mu.RUnlock()
-
-	if exists {
-		// Update LRU position (requires write lock)
-		p.mu.Lock()
-		entry.lastUsed = time.Now()
-		if entry.lruElement != nil {
-			p.lruList.MoveToFront(entry.lruElement)
-		}
-		p.mu.Unlock()
-
-		return entry, nil
-	}
-
-	// Slow path: create new provider (write lock)
-	p.mu.Lock()
-	defer p.mu.Unlock()
-
-	// Double-check: another goroutine may have created it while we waited for the lock
-	entry, exists = p.providers[issuer]
-	if exists {
-		entry.lastUsed = time.Now()
-		if entry.lruElement != nil {
-			p.lruList.MoveToFront(entry.lruElement)
-		}
-		return entry, nil
-	}
-
-	// Check if we need to evict an entry (LRU eviction)
-	if p.maxProviders > 0 && len(p.providers) >= p.maxProviders {
-		p.evictLRU()
-	}
-
-	// Parse issuer URL
-	issuerURL, err := url.Parse(issuer)
-	if err != nil {
-		return nil, fmt.Errorf("invalid issuer URL %q: %w", issuer, err)
-	}
-
-	// Create new CachingProvider for this issuer
-	// Build options list
-	opts := []any{
-		WithIssuerURL(issuerURL),
-		WithCacheTTL(p.cacheTTL),
-		WithCustomClient(p.httpClient),
-	}
-
-	// Add custom cache if provided
-	if p.cache != nil {
-		opts = append(opts, WithCache(p.cache))
-	}
-
-	// Forward strict JWKS URI origin validation
-	if p.strictJWKSURIOrigin {
-		opts = append(opts, WithStrictJWKSURIOrigin())
-	}
-
-	provider, err := NewCachingProvider(opts...)
-	if err != nil {
-		return nil, fmt.Errorf("failed to create provider for issuer %q: %w", issuer, err)
-	}
-
-	// Create entry and add to LRU list
-	entry = &providerEntry{
-		provider: provider,
-		lastUsed: time.Now(),
-		issuer:   issuer,
-	}
-	entry.lruElement = p.lruList.PushFront(issuer)
-
-	// Cache the provider for future requests
-	p.providers[issuer] = entry
-
-	return entry, nil
+	return nil, nil
 }
+
+// Update LRU position (requires write lock)
+
+// Slow path: create new provider (write lock)
+
+// Double-check: another goroutine may have created it while we waited for the lock
+
+// Check if we need to evict an entry (LRU eviction)
+
+// Parse issuer URL
+
+// Create new CachingProvider for this issuer
+// Build options list
+
+// Add custom cache if provided
+
+// Forward strict JWKS URI origin validation
+
+// Create entry and add to LRU list
+
+// Cache the provider for future requests
 
 // evictLRU removes the least-recently-used provider from the cache.
 // Must be called with write lock held.
-func (p *MultiIssuerProvider) evictLRU() {
-	if p.lruList.Len() == 0 {
-		return
-	}
+func (p *MultiIssuerProvider) evictLRU() { _ = "STUB: not implemented"; return }
 
-	// Get the least-recently-used entry (back of list)
-	oldest := p.lruList.Back()
-	if oldest == nil {
-		return
-	}
+// Get the least-recently-used entry (back of list)
 
-	issuerToRemove := oldest.Value.(string)
-
-	// Remove from map and list
-	delete(p.providers, issuerToRemove)
-	p.lruList.Remove(oldest)
-}
+// Remove from map and list
 
 // ProviderCount returns the total number of issuers currently managed.
 // This includes both OIDC providers (cached dynamically) and symmetric
@@ -304,11 +200,7 @@ func (p *MultiIssuerProvider) evictLRU() {
 //
 //	count := provider.ProviderCount()
 //	log.Printf("Currently managing JWKS for %d issuers", count)
-func (p *MultiIssuerProvider) ProviderCount() int {
-	p.mu.RLock()
-	defer p.mu.RUnlock()
-	return len(p.providers) + len(p.staticKeys)
-}
+func (p *MultiIssuerProvider) ProviderCount() int { _ = "STUB: not implemented"; return 0 }
 
 // IssuerType represents the type of key management for an issuer.
 type IssuerType string
@@ -364,84 +256,26 @@ type ProviderStats struct {
 //	    log.Printf("  %s: type=%s alg=%s lastUsed=%v", info.Issuer, info.Type, info.Algorithm, info.LastUsed)
 //	}
 func (p *MultiIssuerProvider) Stats() ProviderStats {
-	p.mu.RLock()
-	defer p.mu.RUnlock()
-
-	stats := ProviderStats{
-		OIDC:      len(p.providers),
-		Symmetric: len(p.staticKeys),
-	}
-	stats.Total = stats.OIDC + stats.Symmetric
-
-	stats.Issuers = make([]IssuerInfo, 0, stats.Total)
-
-	// Add OIDC providers
-	for issuer, entry := range p.providers {
-		stats.Issuers = append(stats.Issuers, IssuerInfo{
-			Issuer:   issuer,
-			Type:     IssuerTypeOIDC,
-			LastUsed: entry.lastUsed,
-		})
-	}
-
-	// Add symmetric issuers
-	for issuer := range p.staticKeys {
-		info := IssuerInfo{
-			Issuer: issuer,
-			Type:   IssuerTypeSymmetric,
-		}
-		if config, ok := p.issuerKeyConfigs[issuer]; ok {
-			info.Algorithm = string(config.Algorithm)
-		}
-		stats.Issuers = append(stats.Issuers, info)
-	}
-
-	return stats
+	_ = "STUB: not implemented"
+	return *new(ProviderStats)
 }
+
+// Add OIDC providers
+
+// Add symmetric issuers
 
 // buildSymmetricKeySet creates a jwk.Set containing a symmetric key with the
 // specified algorithm and optional key ID. This allows symmetric keys to be
 // handled through the same jwk.Set code path as asymmetric JWKS keys.
 func buildSymmetricKeySet(secret []byte, alg validator.SignatureAlgorithm, keyID string) (jwk.Set, error) {
-	key, err := jwk.Import(secret)
-	if err != nil {
-		return nil, fmt.Errorf("failed to import symmetric key: %w", err)
-	}
-
-	jwxAlg, err := algToJWX(alg)
-	if err != nil {
-		return nil, err
-	}
-	if err := key.Set(jwk.AlgorithmKey, jwxAlg); err != nil {
-		return nil, fmt.Errorf("failed to set algorithm on key: %w", err)
-	}
-
-	if keyID != "" {
-		if err := key.Set(jwk.KeyIDKey, keyID); err != nil {
-			return nil, fmt.Errorf("failed to set key ID: %w", err)
-		}
-	}
-
-	set := jwk.NewSet()
-	if err := set.AddKey(key); err != nil {
-		return nil, fmt.Errorf("failed to add key to set: %w", err)
-	}
-	return set, nil
+	_ = "STUB: not implemented"
+	return *new(jwk.Set), nil
 }
 
 // algToJWX maps validator.SignatureAlgorithm to jwa.SignatureAlgorithm for
 // symmetric algorithms. This is a local helper to avoid importing the
 // validator's unexported stringToJWXAlgorithm function.
 func algToJWX(alg validator.SignatureAlgorithm) (jwa.SignatureAlgorithm, error) {
-	switch alg {
-	case validator.HS256:
-		return jwa.HS256(), nil
-	case validator.HS384:
-		return jwa.HS384(), nil
-	case validator.HS512:
-		return jwa.HS512(), nil
-	default:
-		var zero jwa.SignatureAlgorithm
-		return zero, fmt.Errorf("unsupported symmetric algorithm: %s", alg)
-	}
+	_ = "STUB: not implemented"
+	return *new(jwa.SignatureAlgorithm), nil
 }

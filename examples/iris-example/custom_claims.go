@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"errors"
 )
 
 // CustomClaims contains custom data we want from the token.
@@ -13,9 +12,4 @@ type CustomClaims struct {
 }
 
 // Validate errors out if any custom claims are invalid
-func (c *CustomClaims) Validate(ctx context.Context) error {
-	if c.ShouldReject {
-		return errors.New("should reject was set to true")
-	}
-	return nil
-}
+func (c *CustomClaims) Validate(ctx context.Context) error { _ = "STUB: not implemented"; return nil }

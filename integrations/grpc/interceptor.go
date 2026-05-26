@@ -2,7 +2,6 @@ package grpc
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/auth0/go-jwt-middleware/v3/core"
 	"github.com/auth0/go-jwt-middleware/v3/validator"
@@ -40,194 +39,78 @@ type JWTInterceptor struct {
 //	if err != nil {
 //	    log.Fatalf("failed to create interceptor: %v", err)
 //	}
-func New(opts ...Option) (*JWTInterceptor, error) {
-	interceptor := &JWTInterceptor{
-		excludedMethods:     make(map[string]struct{}),
-		credentialsOptional: false, // Credentials required by default
-	}
+func New(opts ...Option) (*JWTInterceptor, error) { _ = "STUB: not implemented"; return nil, nil }
 
-	// Apply all options
-	for _, opt := range opts {
-		if err := opt(interceptor); err != nil {
-			return nil, fmt.Errorf("invalid option: %w", err)
-		}
-	}
+// Credentials required by default
 
-	// Validate required configuration
-	if interceptor.validator == nil {
-		return nil, ErrValidatorNil
-	}
+// Apply all options
 
-	// Apply defaults for optional fields not set by options
-	interceptor.applyDefaults()
+// Validate required configuration
 
-	// Create the core with the configured validator and options
-	if err := interceptor.createCore(); err != nil {
-		return nil, fmt.Errorf("failed to create core: %w", err)
-	}
+// Apply defaults for optional fields not set by options
 
-	return interceptor, nil
-}
+// Create the core with the configured validator and options
 
 // applyDefaults sets secure default values for optional fields.
-func (i *JWTInterceptor) applyDefaults() {
-	if i.tokenExtractor == nil {
-		i.tokenExtractor = MetadataTokenExtractor
-	}
-	if i.errorHandler == nil {
-		i.errorHandler = DefaultErrorHandler
-	}
-}
+func (i *JWTInterceptor) applyDefaults() { _ = "STUB: not implemented"; return }
 
 // createCore creates the core.Core instance with the configured options.
 func (i *JWTInterceptor) createCore() error {
+	_ = "STUB: not implemented"
 	// Wrap validator in adapter that implements core.Validator interface
-	adapter := &validatorAdapter{validator: i.validator}
-
-	// Build core options
-	coreOpts := []core.Option{
-		core.WithValidator(adapter),
-		core.WithCredentialsOptional(i.credentialsOptional),
-	}
-
-	// Add logger if configured
-	if i.logger != nil {
-		coreOpts = append(coreOpts, core.WithLogger(i.logger))
-	}
-
-	coreInstance, err := core.New(coreOpts...)
-	if err != nil {
-		return err
-	}
-	i.core = coreInstance
 	return nil
 }
+
+// Build core options
+
+// Add logger if configured
 
 // UnaryServerInterceptor returns a grpc.UnaryServerInterceptor that validates JWTs.
 // It extracts the JWT from gRPC metadata, validates it, and makes the claims
 // available in the request context.
 func (i *JWTInterceptor) UnaryServerInterceptor() grpc.UnaryServerInterceptor {
-	return func(
-		ctx context.Context,
-		req interface{},
-		info *grpc.UnaryServerInfo,
-		handler grpc.UnaryHandler,
-	) (interface{}, error) {
-		// Check if method is excluded
-		if i.isExcluded(info.FullMethod) {
-			if i.logger != nil {
-				i.logger.Debug("skipping JWT validation for excluded method",
-					"method", info.FullMethod)
-			}
-			return handler(ctx, req)
-		}
-
-		// Validate and enrich context
-		validatedCtx, err := i.validateRequest(ctx, info.FullMethod)
-		if err != nil {
-			return nil, err
-		}
-
-		// Call handler with validated context
-		return handler(validatedCtx, req)
-	}
+	_ = "STUB: not implemented"
+	return *new(grpc.UnaryServerInterceptor)
 }
+
+// Check if method is excluded
+
+// Validate and enrich context
+
+// Call handler with validated context
 
 // StreamServerInterceptor returns a grpc.StreamServerInterceptor that validates JWTs.
 // It extracts the JWT from gRPC metadata, validates it, and makes the claims
 // available in the stream context.
 func (i *JWTInterceptor) StreamServerInterceptor() grpc.StreamServerInterceptor {
-	return func(
-		srv interface{},
-		ss grpc.ServerStream,
-		info *grpc.StreamServerInfo,
-		handler grpc.StreamHandler,
-	) error {
-		// Check if method is excluded
-		if i.isExcluded(info.FullMethod) {
-			if i.logger != nil {
-				i.logger.Debug("skipping JWT validation for excluded method",
-					"method", info.FullMethod)
-			}
-			return handler(srv, ss)
-		}
-
-		// Validate and enrich context
-		validatedCtx, err := i.validateRequest(ss.Context(), info.FullMethod)
-		if err != nil {
-			return err
-		}
-
-		// Wrap stream with validated context
-		wrappedStream := &wrappedServerStream{
-			ServerStream: ss,
-			ctx:          validatedCtx,
-		}
-
-		return handler(srv, wrappedStream)
-	}
+	_ = "STUB: not implemented"
+	return *new(grpc.StreamServerInterceptor)
 }
+
+// Check if method is excluded
+
+// Validate and enrich context
+
+// Wrap stream with validated context
 
 // isExcluded checks if a gRPC method should skip JWT validation.
 // It checks the static excluded methods set first, then the dynamic exclusion handler.
 func (i *JWTInterceptor) isExcluded(fullMethod string) bool {
-	if _, ok := i.excludedMethods[fullMethod]; ok {
-		return true
-	}
-	if i.exclusionHandler != nil {
-		return i.exclusionHandler(fullMethod)
-	}
+	_ = "STUB: not implemented"
 	return false
 }
 
 // validateRequest extracts and validates the JWT from the context.
 func (i *JWTInterceptor) validateRequest(ctx context.Context, method string) (context.Context, error) {
-	if i.logger != nil {
-		i.logger.Debug("extracting JWT from gRPC metadata",
-			"method", method)
-	}
-
-	// Extract token
-	token, err := i.tokenExtractor(ctx)
-	if err != nil {
-		if i.logger != nil {
-			i.logger.Error("failed to extract token from gRPC metadata",
-				"error", err,
-				"method", method)
-		}
-		return ctx, i.errorHandler(err)
-	}
-
-	if i.logger != nil {
-		i.logger.Debug("validating JWT",
-			"method", method)
-	}
-
-	// Validate token
-	claims, err := i.core.CheckToken(ctx, token)
-	if err != nil {
-		if i.logger != nil {
-			i.logger.Warn("JWT validation failed",
-				"error", err,
-				"method", method)
-		}
-		return ctx, i.errorHandler(err)
-	}
-
-	// Set claims in context (if any)
-	if claims != nil {
-		if i.logger != nil {
-			i.logger.Debug("JWT validation successful, setting claims in context",
-				"method", method)
-		}
-		ctx = core.SetClaims(ctx, claims)
-	} else if i.logger != nil {
-		i.logger.Debug("no credentials provided, continuing without claims (credentials optional)",
-			"method", method)
-	}
-
-	return ctx, nil
+	_ = "STUB: not implemented"
+	return *new(context.Context), nil
 }
+
+// Extract token
+
+// Validate token
+
+// Set claims in context (if any)
 
 // wrappedServerStream wraps grpc.ServerStream with a custom context.
 type wrappedServerStream struct {
@@ -237,5 +120,6 @@ type wrappedServerStream struct {
 
 // Context returns the wrapped context with JWT claims.
 func (w *wrappedServerStream) Context() context.Context {
-	return w.ctx
+	_ = "STUB: not implemented"
+	return *new(context.Context)
 }

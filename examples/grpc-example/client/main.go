@@ -4,9 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log"
-	"time"
 
-	"github.com/golang-jwt/jwt/v5"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/metadata"
@@ -22,18 +20,7 @@ var (
 )
 
 // generateToken creates a test JWT token
-func generateToken(subject string) (string, error) {
-	claims := jwt.RegisteredClaims{
-		Issuer:    issuer,
-		Subject:   subject,
-		Audience:  audience,
-		ExpiresAt: jwt.NewNumericDate(time.Now().Add(1 * time.Hour)),
-		IssuedAt:  jwt.NewNumericDate(time.Now()),
-	}
-
-	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-	return token.SignedString(signingKey)
-}
+func generateToken(subject string) (string, error) { _ = "STUB: not implemented"; return "", nil }
 
 func main() {
 	// Connect to the server

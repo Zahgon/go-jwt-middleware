@@ -1,7 +1,6 @@
 package core
 
 import (
-	"errors"
 	"time"
 )
 
@@ -24,53 +23,24 @@ type Option func(*Core) error
 //	if err != nil {
 //	    log.Fatal(err)
 //	}
-func New(opts ...Option) (*Core, error) {
-	c := &Core{
-		credentialsOptional: false, // Secure default: require credentials
-		dpopMode:            DPoPAllowed,
-		dpopProofOffset:     300 * time.Second, // Default: 300s (5 minutes) max age for DPoP proofs
-		dpopIATLeeway:       30 * time.Second,  // Default: 30s clock skew allowance
-	}
+func New(opts ...Option) (*Core, error) { _ = "STUB: not implemented"; return nil, nil }
 
-	// Apply all options
-	for _, opt := range opts {
-		if err := opt(c); err != nil {
-			return nil, err
-		}
-	}
+// Secure default: require credentials
 
-	// Validate required configuration
-	if err := c.validate(); err != nil {
-		return nil, err
-	}
+// Default: 300s (5 minutes) max age for DPoP proofs
+// Default: 30s clock skew allowance
 
-	return c, nil
-}
+// Apply all options
+
+// Validate required configuration
 
 // validate ensures all required fields are set.
-func (c *Core) validate() error {
-	if c.validator == nil {
-		return NewValidationError(
-			ErrorCodeValidatorNotSet,
-			"validator is required but not set (use WithValidator option)",
-			nil,
-		)
-	}
-	return nil
-}
+func (c *Core) validate() error { _ = "STUB: not implemented"; return nil }
 
 // WithValidator sets the validator for the Core.
 // This is a required option. The validator must implement both ValidateToken
 // and ValidateDPoPProof methods.
-func WithValidator(validator Validator) Option {
-	return func(c *Core) error {
-		if validator == nil {
-			return errors.New("validator cannot be nil")
-		}
-		c.validator = validator
-		return nil
-	}
-}
+func WithValidator(validator Validator) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithCredentialsOptional configures whether credentials are optional.
 //
@@ -80,12 +50,7 @@ func WithValidator(validator Validator) Option {
 // When set to false (default), requests without tokens will return ErrJWTMissing.
 //
 // Use this option carefully - requiring authentication by default is more secure.
-func WithCredentialsOptional(optional bool) Option {
-	return func(c *Core) error {
-		c.credentialsOptional = optional
-		return nil
-	}
-}
+func WithCredentialsOptional(optional bool) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithLogger sets an optional logger for the Core.
 //
@@ -102,15 +67,7 @@ func WithCredentialsOptional(optional bool) Option {
 //	    core.WithValidator(validator),
 //	    core.WithLogger(logger),
 //	)
-func WithLogger(logger Logger) Option {
-	return func(c *Core) error {
-		if logger == nil {
-			return errors.New("logger cannot be nil")
-		}
-		c.logger = logger
-		return nil
-	}
-}
+func WithLogger(logger Logger) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithDPoPMode configures the DPoP operational mode.
 //
@@ -125,12 +82,7 @@ func WithLogger(logger Logger) Option {
 //	    core.WithValidator(validator),
 //	    core.WithDPoPMode(core.DPoPRequired),
 //	)
-func WithDPoPMode(mode DPoPMode) Option {
-	return func(c *Core) error {
-		c.dpopMode = mode
-		return nil
-	}
-}
+func WithDPoPMode(mode DPoPMode) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithDPoPProofOffset sets the maximum age offset for DPoP proofs.
 // This determines how far in the past a DPoP proof's iat timestamp can be.
@@ -144,13 +96,8 @@ func WithDPoPMode(mode DPoPMode) Option {
 //	    core.WithDPoPProofOffset(60 * time.Second), // Stricter: 60s
 //	)
 func WithDPoPProofOffset(offset time.Duration) Option {
-	return func(c *Core) error {
-		if offset < 0 {
-			return errors.New("DPoP proof offset cannot be negative")
-		}
-		c.dpopProofOffset = offset
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 // WithDPoPIATLeeway sets the clock skew allowance for future iat claims in DPoP proofs.
@@ -164,12 +111,4 @@ func WithDPoPProofOffset(offset time.Duration) Option {
 //	    core.WithValidator(validator),
 //	    core.WithDPoPIATLeeway(60 * time.Second), // More lenient: 60s
 //	)
-func WithDPoPIATLeeway(leeway time.Duration) Option {
-	return func(c *Core) error {
-		if leeway < 0 {
-			return errors.New("DPoP IAT leeway cannot be negative")
-		}
-		c.dpopIATLeeway = leeway
-		return nil
-	}
-}
+func WithDPoPIATLeeway(leeway time.Duration) Option { _ = "STUB: not implemented"; return *new(Option) }

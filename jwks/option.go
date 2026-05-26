@@ -1,8 +1,6 @@
 package jwks
 
 import (
-	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"time"
@@ -23,38 +21,23 @@ type ProviderOption func(*Provider) error
 // The issuer URL is used to discover the JWKS endpoint via the
 // .well-known/openid-configuration endpoint.
 func WithIssuerURL(issuerURL *url.URL) ProviderOption {
-	return func(p *Provider) error {
-		if issuerURL == nil {
-			return errors.New("issuer URL cannot be nil")
-		}
-		p.IssuerURL = issuerURL
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(ProviderOption)
 }
 
 // WithCustomJWKSURI sets a custom JWKS URI for the Provider.
 // When set, the Provider will fetch JWKS directly from this URI,
 // skipping the OIDC discovery process (.well-known/openid-configuration).
 func WithCustomJWKSURI(jwksURI *url.URL) ProviderOption {
-	return func(p *Provider) error {
-		if jwksURI == nil {
-			return errors.New("custom JWKS URI cannot be nil")
-		}
-		p.CustomJWKSURI = jwksURI
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(ProviderOption)
 }
 
 // WithCustomClient sets a custom HTTP client for the Provider.
 // If not specified, a default client with 30s timeout is used.
 func WithCustomClient(c *http.Client) ProviderOption {
-	return func(p *Provider) error {
-		if c == nil {
-			return errors.New("HTTP client cannot be nil")
-		}
-		p.Client = c
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(ProviderOption)
 }
 
 // ============================================================================
@@ -82,17 +65,11 @@ type cachingProviderConfig struct {
 // Passing a zero value will use the default TTL of 15 minutes.
 // To set a very short TTL, use a small positive duration (e.g., 1*time.Second).
 func WithCacheTTL(ttl time.Duration) CachingProviderOption {
-	return func(c *cachingProviderConfig) error {
-		if ttl < 0 {
-			return errors.New("cache TTL cannot be negative")
-		}
-		if ttl == 0 {
-			ttl = 15 * time.Minute // Zero means use default
-		}
-		c.cacheTTL = ttl
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(CachingProviderOption)
 }
+
+// Zero means use default
 
 // WithCache sets a custom Cache implementation for the CachingProvider.
 // This allows users to provide their own caching strategy (e.g., Redis-backed cache).
@@ -105,13 +82,8 @@ func WithCacheTTL(ttl time.Duration) CachingProviderOption {
 //	    jwks.WithCache(customCache),
 //	)
 func WithCache(cache Cache) CachingProviderOption {
-	return func(c *cachingProviderConfig) error {
-		if cache == nil {
-			return errors.New("cache cannot be nil")
-		}
-		c.cache = cache
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(CachingProviderOption)
 }
 
 // WithStrictJWKSURIOrigin enables strict validation that the jwks_uri returned
@@ -128,10 +100,8 @@ func WithCache(cache Cache) CachingProviderOption {
 // Note: Regardless of this setting, HTTPS is always enforced on jwks_uri when the
 // issuer uses HTTPS. This option adds the additional same-origin requirement.
 func WithStrictJWKSURIOrigin() CachingProviderOption {
-	return func(c *cachingProviderConfig) error {
-		c.strictJWKSURIOrigin = true
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(CachingProviderOption)
 }
 
 // ============================================================================
@@ -158,17 +128,11 @@ type multiIssuerConfig struct {
 // Passing a zero value will use the default TTL of 15 minutes.
 // To set a very short TTL, use a small positive duration (e.g., 1*time.Second).
 func WithMultiIssuerCacheTTL(ttl time.Duration) MultiIssuerProviderOption {
-	return func(c *multiIssuerConfig) error {
-		if ttl < 0 {
-			return errors.New("cache TTL cannot be negative")
-		}
-		if ttl == 0 {
-			ttl = 15 * time.Minute // Zero means use default
-		}
-		c.cacheTTL = ttl
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(MultiIssuerProviderOption)
 }
+
+// Zero means use default
 
 // WithMultiIssuerHTTPClient sets a custom HTTP client for all per-issuer providers.
 // If not specified, a default client with 30s timeout is used.
@@ -183,13 +147,8 @@ func WithMultiIssuerCacheTTL(ttl time.Duration) MultiIssuerProviderOption {
 //	    jwks.WithMultiIssuerHTTPClient(customClient),
 //	)
 func WithMultiIssuerHTTPClient(client *http.Client) MultiIssuerProviderOption {
-	return func(c *multiIssuerConfig) error {
-		if client == nil {
-			return errors.New("HTTP client cannot be nil")
-		}
-		c.httpClient = client
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(MultiIssuerProviderOption)
 }
 
 // WithMultiIssuerCache sets a custom Cache implementation for all per-issuer providers.
@@ -208,13 +167,8 @@ func WithMultiIssuerHTTPClient(client *http.Client) MultiIssuerProviderOption {
 //	    jwks.WithMultiIssuerCache(customCache),
 //	)
 func WithMultiIssuerCache(cache Cache) MultiIssuerProviderOption {
-	return func(c *multiIssuerConfig) error {
-		if cache == nil {
-			return errors.New("cache cannot be nil")
-		}
-		c.cache = cache
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(MultiIssuerProviderOption)
 }
 
 // WithMultiIssuerStrictJWKSURIOrigin enables strict validation that the jwks_uri
@@ -223,10 +177,8 @@ func WithMultiIssuerCache(cache Cache) MultiIssuerProviderOption {
 //
 // See WithStrictJWKSURIOrigin for full documentation on when to enable this.
 func WithMultiIssuerStrictJWKSURIOrigin() MultiIssuerProviderOption {
-	return func(c *multiIssuerConfig) error {
-		c.strictJWKSURIOrigin = true
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(MultiIssuerProviderOption)
 }
 
 // maxProvidersDefault is the default number of cached providers, also used
@@ -251,16 +203,8 @@ const maxProvidersDefault = 100
 //	    jwks.WithMultiIssuerCache(redisCache),
 //	)
 func WithMaxProviders(maxProviders int) MultiIssuerProviderOption {
-	return func(c *multiIssuerConfig) error {
-		if maxProviders < 0 {
-			return errors.New("max providers cannot be negative")
-		}
-		if maxProviders == 0 {
-			maxProviders = maxProvidersDefault
-		}
-		c.maxProviders = maxProviders
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(MultiIssuerProviderOption)
 }
 
 // WithIssuerKeyConfig configures a symmetric key for a single issuer.
@@ -281,9 +225,8 @@ func WithMaxProviders(maxProviders int) MultiIssuerProviderOption {
 //	    }),
 //	)
 func WithIssuerKeyConfig(issuer string, config IssuerKeyConfig) MultiIssuerProviderOption {
-	return func(c *multiIssuerConfig) error {
-		return addIssuerKeyConfig(c, issuer, config)
-	}
+	_ = "STUB: not implemented"
+	return *new(MultiIssuerProviderOption)
 }
 
 // WithIssuerKeyConfigs configures symmetric keys for multiple issuers at once.
@@ -303,50 +246,23 @@ func WithIssuerKeyConfig(issuer string, config IssuerKeyConfig) MultiIssuerProvi
 //	    }),
 //	)
 func WithIssuerKeyConfigs(configs map[string]IssuerKeyConfig) MultiIssuerProviderOption {
-	return func(c *multiIssuerConfig) error {
-		if len(configs) == 0 {
-			return errors.New("issuer key configs cannot be empty")
-		}
-		for issuer, config := range configs {
-			if err := addIssuerKeyConfig(c, issuer, config); err != nil {
-				return err
-			}
-		}
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(MultiIssuerProviderOption)
 }
 
 // addIssuerKeyConfig validates and stores a single issuer key configuration.
 // Shared by WithIssuerKeyConfig and WithIssuerKeyConfigs.
 func addIssuerKeyConfig(c *multiIssuerConfig, issuer string, config IssuerKeyConfig) error {
-	if issuer == "" {
-		return errors.New("issuer cannot be empty")
-	}
-
-	// Validate that config is not empty
-	if len(config.Secret) == 0 && config.Algorithm == "" {
-		return fmt.Errorf("issuer %q: at least secret and algorithm must be provided", issuer)
-	}
-
-	// Validate symmetric configuration
-	if len(config.Secret) > 0 && config.Algorithm == "" {
-		return fmt.Errorf("issuer %q: algorithm is required when secret is provided", issuer)
-	}
-	if config.Algorithm != "" && isSymmetricAlgorithm(config.Algorithm) && len(config.Secret) == 0 {
-		return fmt.Errorf("issuer %q: secret is required for symmetric algorithm %s", issuer, config.Algorithm)
-	}
-	if config.Algorithm != "" && !isSymmetricAlgorithm(config.Algorithm) && len(config.Secret) > 0 {
-		return fmt.Errorf("issuer %q: secret cannot be used with asymmetric algorithm %s (asymmetric issuers use OIDC discovery)", issuer, config.Algorithm)
-	}
-
-	if c.issuerKeyConfigs == nil {
-		c.issuerKeyConfigs = make(map[string]*IssuerKeyConfig)
-	}
-	c.issuerKeyConfigs[issuer] = &config
+	_ = "STUB: not implemented"
 	return nil
 }
 
+// Validate that config is not empty
+
+// Validate symmetric configuration
+
 // isSymmetricAlgorithm returns true if the algorithm is a symmetric (HMAC) algorithm.
 func isSymmetricAlgorithm(alg validator.SignatureAlgorithm) bool {
-	return alg == validator.HS256 || alg == validator.HS384 || alg == validator.HS512
+	_ = "STUB: not implemented"
+	return false
 }

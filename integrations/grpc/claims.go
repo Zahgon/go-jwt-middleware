@@ -2,8 +2,6 @@ package grpc
 
 import (
 	"context"
-
-	"github.com/auth0/go-jwt-middleware/v3/core"
 )
 
 // GetClaims retrieves claims from the context with type safety using generics.
@@ -19,7 +17,8 @@ import (
 //	}
 //	fmt.Println(claims.RegisteredClaims.Subject)
 func GetClaims[T any](ctx context.Context) (T, error) {
-	return core.GetClaims[T](ctx)
+	_ = "STUB: not implemented"
+	return *new(T), nil
 }
 
 // MustGetClaims retrieves claims from the context or panics.
@@ -35,13 +34,7 @@ func GetClaims[T any](ctx context.Context) (T, error) {
 //
 //	claims := jwtgrpc.MustGetClaims[*validator.ValidatedClaims](ctx)
 //	fmt.Println(claims.RegisteredClaims.Subject)
-func MustGetClaims[T any](ctx context.Context) T {
-	claims, err := core.GetClaims[T](ctx)
-	if err != nil {
-		panic(err)
-	}
-	return claims
-}
+func MustGetClaims[T any](ctx context.Context) T { _ = "STUB: not implemented"; return *new(T) }
 
 // HasClaims checks if claims exist in the context.
 //
@@ -51,6 +44,4 @@ func MustGetClaims[T any](ctx context.Context) T {
 //	    claims, _ := jwtgrpc.GetClaims[*validator.ValidatedClaims](ctx)
 //	    // Use claims...
 //	}
-func HasClaims(ctx context.Context) bool {
-	return core.HasClaims(ctx)
-}
+func HasClaims(ctx context.Context) bool { _ = "STUB: not implemented"; return false }

@@ -2,7 +2,6 @@ package jwtmiddleware
 
 import (
 	"context"
-	"fmt"
 	"net/http"
 
 	"github.com/auth0/go-jwt-middleware/v3/core"
@@ -29,20 +28,13 @@ const (
 // Returns empty string if the header is not present (which is valid for Bearer tokens).
 // Returns an error if multiple DPoP headers are present (per RFC 9449).
 func DPoPHeaderExtractor(r *http.Request) (string, error) {
-	headers := r.Header.Values("DPoP")
-
-	// No DPoP header is valid (Bearer token flow)
-	if len(headers) == 0 {
-		return "", nil
-	}
-
-	// Multiple DPoP headers are not allowed per RFC 9449
-	if len(headers) > 1 {
-		return "", fmt.Errorf("multiple DPoP proofs are not allowed")
-	}
-
-	return headers[0], nil
+	_ = "STUB: not implemented"
+	return "", nil
 }
+
+// No DPoP header is valid (Bearer token flow)
+
+// Multiple DPoP headers are not allowed per RFC 9449
 
 // GetDPoPContext retrieves the DPoP context from the request context.
 // Returns nil if no DPoP context exists (e.g., for Bearer tokens).
@@ -55,9 +47,7 @@ func DPoPHeaderExtractor(r *http.Request) (string, error) {
 //	if dpopCtx != nil {
 //	    log.Printf("DPoP token from key: %s", dpopCtx.PublicKeyThumbprint)
 //	}
-func GetDPoPContext(ctx context.Context) *core.DPoPContext {
-	return core.GetDPoPContext(ctx)
-}
+func GetDPoPContext(ctx context.Context) *core.DPoPContext { _ = "STUB: not implemented"; return nil }
 
 // HasDPoPContext checks if a DPoP context exists in the request context.
 // Returns true for DPoP-bound tokens, false for Bearer tokens.
@@ -70,6 +60,4 @@ func GetDPoPContext(ctx context.Context) *core.DPoPContext {
 //	    dpopCtx := jwtmiddleware.GetDPoPContext(r.Context())
 //	    // Handle DPoP-specific logic...
 //	}
-func HasDPoPContext(ctx context.Context) bool {
-	return core.HasDPoPContext(ctx)
-}
+func HasDPoPContext(ctx context.Context) bool { _ = "STUB: not implemented"; return false }

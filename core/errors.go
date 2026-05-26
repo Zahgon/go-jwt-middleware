@@ -38,22 +38,17 @@ type ValidationError struct {
 }
 
 // Error implements the error interface.
-func (e *ValidationError) Error() string {
-	if e.Details != nil {
-		return e.Message + ": " + e.Details.Error()
-	}
-	return e.Message
-}
+func (e *ValidationError) Error() string { _ = "STUB: not implemented"; return "" }
 
 // Unwrap returns the underlying error for error unwrapping.
 func (e *ValidationError) Unwrap() error {
-	return e.Details
+	_ = "STUB: not implemented"
+
+	// Is allows the error to be compared with ErrJWTInvalid.
+	return nil
 }
 
-// Is allows the error to be compared with ErrJWTInvalid.
-func (e *ValidationError) Is(target error) bool {
-	return target == ErrJWTInvalid
-}
+func (e *ValidationError) Is(target error) bool { _ = "STUB: not implemented"; return false }
 
 // Common error codes
 const (
@@ -76,9 +71,6 @@ const (
 
 // NewValidationError creates a new ValidationError with the given code and message.
 func NewValidationError(code, message string, details error) *ValidationError {
-	return &ValidationError{
-		Code:    code,
-		Message: message,
-		Details: details,
-	}
+	_ = "STUB: not implemented"
+	return nil
 }

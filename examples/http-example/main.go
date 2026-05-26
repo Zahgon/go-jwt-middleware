@@ -3,10 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
-	"errors"
-	"log"
 	"net/http"
-	"time"
 
 	jwtmiddleware "github.com/auth0/go-jwt-middleware/v3"
 	"github.com/auth0/go-jwt-middleware/v3/validator"
@@ -27,9 +24,7 @@ type CustomClaimsExample struct {
 
 // Validate errors out if `ShouldReject` is true.
 func (c *CustomClaimsExample) Validate(ctx context.Context) error {
-	if c.ShouldReject {
-		return errors.New("should reject was set to true")
-	}
+	_ = "STUB: not implemented"
 	return nil
 }
 
@@ -62,40 +57,18 @@ var handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 	w.Write(payload)
 })
 
-func setupHandler() http.Handler {
-	keyFunc := func(ctx context.Context) (any, error) {
-		// Our token must be signed using this data.
-		return signingKey, nil
-	}
+func setupHandler() http.Handler { _ = "STUB: not implemented"; return *new(http.Handler) }
 
-	// Set up the validator.
-	jwtValidator, err := validator.New(
-		validator.WithKeyFunc(keyFunc),
-		validator.WithAlgorithm(validator.HS256),
-		validator.WithIssuer(issuer),
-		validator.WithAudiences(audience),
-		// WithCustomClaims now uses generics - no need to return interface type
-		validator.WithCustomClaims(func() *CustomClaimsExample {
-			return &CustomClaimsExample{}
-		}),
-		validator.WithAllowedClockSkew(30*time.Second),
-	)
-	if err != nil {
-		log.Fatalf("failed to set up the validator: %v", err)
-	}
+// Our token must be signed using this data.
 
-	// Set up the middleware using pure options pattern
-	middleware, err := jwtmiddleware.New(
-		jwtmiddleware.WithValidator(jwtValidator),
-		// Optional: Add a logger for debugging JWT validation flow
-		// jwtmiddleware.WithLogger(slog.Default()),
-	)
-	if err != nil {
-		log.Fatalf("failed to set up the middleware: %v", err)
-	}
+// Set up the validator.
 
-	return middleware.CheckJWT(handler)
-}
+// WithCustomClaims now uses generics - no need to return interface type
+
+// Set up the middleware using pure options pattern
+
+// Optional: Add a logger for debugging JWT validation flow
+// jwtmiddleware.WithLogger(slog.Default()),
 
 func main() {
 	mainHandler := setupHandler()

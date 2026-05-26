@@ -46,15 +46,8 @@ type ConfirmationClaim struct {
 
 // GetConfirmationJKT returns the jkt from the cnf claim, or empty string if not present.
 // This method implements the core.TokenClaims interface.
-func (v *ValidatedClaims) GetConfirmationJKT() string {
-	if v.ConfirmationClaim == nil {
-		return ""
-	}
-	return v.ConfirmationClaim.JKT
-}
+func (v *ValidatedClaims) GetConfirmationJKT() string { _ = "STUB: not implemented"; return "" }
 
 // HasConfirmation returns true if the token has a cnf claim.
 // This method implements the core.TokenClaims interface.
-func (v *ValidatedClaims) HasConfirmation() bool {
-	return v.ConfirmationClaim != nil && v.ConfirmationClaim.JKT != ""
-}
+func (v *ValidatedClaims) HasConfirmation() bool { _ = "STUB: not implemented"; return false }

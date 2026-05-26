@@ -27,35 +27,19 @@ const (
 //	}
 //	// Use claims...
 func GetClaims[T any](ctx context.Context) (T, error) {
-	var zero T
-
-	val := ctx.Value(claimsKey)
-	if val == nil {
-		return zero, ErrClaimsNotFound
-	}
-
-	claims, ok := val.(T)
-	if !ok {
-		return zero, NewValidationError(
-			ErrorCodeClaimsNotFound,
-			"claims type assertion failed",
-			nil,
-		)
-	}
-
-	return claims, nil
+	_ = "STUB: not implemented"
+	return *new(T), nil
 }
 
 // SetClaims stores claims in the context.
 // This is a helper function for adapters to set claims after validation.
 func SetClaims(ctx context.Context, claims any) context.Context {
-	return context.WithValue(ctx, claimsKey, claims)
+	_ = "STUB: not implemented"
+	return *new(context.Context)
 }
 
 // HasClaims checks if claims exist in the context without retrieving them.
-func HasClaims(ctx context.Context) bool {
-	return ctx.Value(claimsKey) != nil
-}
+func HasClaims(ctx context.Context) bool { _ = "STUB: not implemented"; return false }
 
 // SetDPoPContext stores DPoP context in the context.
 // This is a helper function for adapters to set DPoP context after validation.
@@ -63,7 +47,8 @@ func HasClaims(ctx context.Context) bool {
 // DPoP context contains information about the validated DPoP proof, including
 // the public key thumbprint, issued-at timestamp, and the raw proof JWT.
 func SetDPoPContext(ctx context.Context, dpopCtx *DPoPContext) context.Context {
-	return context.WithValue(ctx, dpopContextKey, dpopCtx)
+	_ = "STUB: not implemented"
+	return *new(context.Context)
 }
 
 // GetDPoPContext retrieves DPoP context from the context.
@@ -75,19 +60,7 @@ func SetDPoPContext(ctx context.Context, dpopCtx *DPoPContext) context.Context {
 //	if dpopCtx != nil {
 //	    log.Printf("DPoP token from key: %s", dpopCtx.PublicKeyThumbprint)
 //	}
-func GetDPoPContext(ctx context.Context) *DPoPContext {
-	val := ctx.Value(dpopContextKey)
-	if val == nil {
-		return nil
-	}
-
-	dpopCtx, ok := val.(*DPoPContext)
-	if !ok {
-		return nil
-	}
-
-	return dpopCtx
-}
+func GetDPoPContext(ctx context.Context) *DPoPContext { _ = "STUB: not implemented"; return nil }
 
 // HasDPoPContext checks if a DPoP context exists in the context.
 // Returns true for DPoP-bound tokens, false for Bearer tokens.
@@ -98,14 +71,13 @@ func GetDPoPContext(ctx context.Context) *DPoPContext {
 //	    dpopCtx := core.GetDPoPContext(ctx)
 //	    // Handle DPoP-specific logic...
 //	}
-func HasDPoPContext(ctx context.Context) bool {
-	return ctx.Value(dpopContextKey) != nil
-}
+func HasDPoPContext(ctx context.Context) bool { _ = "STUB: not implemented"; return false }
 
 // SetAuthScheme stores the authorization scheme in the context.
 // This is used by adapters to track which auth scheme was used in the request.
 func SetAuthScheme(ctx context.Context, scheme AuthScheme) context.Context {
-	return context.WithValue(ctx, authSchemeKey, scheme)
+	_ = "STUB: not implemented"
+	return *new(context.Context)
 }
 
 // GetAuthScheme retrieves the authorization scheme from the context.
@@ -118,23 +90,15 @@ func SetAuthScheme(ctx context.Context, scheme AuthScheme) context.Context {
 //	    // Handle DPoP-specific logic...
 //	}
 func GetAuthScheme(ctx context.Context) AuthScheme {
-	val := ctx.Value(authSchemeKey)
-	if val == nil {
-		return AuthSchemeUnknown
-	}
-
-	scheme, ok := val.(AuthScheme)
-	if !ok {
-		return AuthSchemeUnknown
-	}
-
-	return scheme
+	_ = "STUB: not implemented"
+	return *new(AuthScheme)
 }
 
 // SetDPoPMode stores the DPoP mode in the context.
 // This is used by adapters to track the DPoP mode configuration for error handling.
 func SetDPoPMode(ctx context.Context, mode DPoPMode) context.Context {
-	return context.WithValue(ctx, dpopModeKey, mode)
+	_ = "STUB: not implemented"
+	return *new(context.Context)
 }
 
 // GetDPoPMode retrieves the DPoP mode from the context.
@@ -146,16 +110,6 @@ func SetDPoPMode(ctx context.Context, mode DPoPMode) context.Context {
 //	if mode == core.DPoPRequired {
 //	    // Only accept DPoP tokens
 //	}
-func GetDPoPMode(ctx context.Context) DPoPMode {
-	val := ctx.Value(dpopModeKey)
-	if val == nil {
-		return DPoPAllowed // Default mode
-	}
+func GetDPoPMode(ctx context.Context) DPoPMode { _ = "STUB: not implemented"; return *new(DPoPMode) }
 
-	mode, ok := val.(DPoPMode)
-	if !ok {
-		return DPoPAllowed
-	}
-
-	return mode
-}
+// Default mode

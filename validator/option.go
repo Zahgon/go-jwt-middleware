@@ -2,9 +2,6 @@ package validator
 
 import (
 	"context"
-	"errors"
-	"fmt"
-	"net/url"
 	"time"
 )
 
@@ -18,13 +15,8 @@ type Option func(*Validator) error
 // The keyFunc is called during token validation to retrieve the key(s) used
 // to verify the token signature. For JWKS-based validation, use jwks.Provider.KeyFunc.
 func WithKeyFunc(keyFunc func(context.Context) (any, error)) Option {
-	return func(v *Validator) error {
-		if keyFunc == nil {
-			return errors.New("keyFunc cannot be nil")
-		}
-		v.keyFunc = keyFunc
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 // WithAlgorithm sets the signature algorithm that tokens must use.
@@ -33,16 +25,8 @@ func WithKeyFunc(keyFunc func(context.Context) (any, error)) Option {
 // Supported algorithms: RS256, RS384, RS512, ES256, ES384, ES512,
 // PS256, PS384, PS512, HS256, HS384, HS512, EdDSA.
 func WithAlgorithm(algorithm SignatureAlgorithm) Option {
-	return func(v *Validator) error {
-		if len(v.allowedAlgorithms) > 0 {
-			return errors.New("cannot use WithAlgorithm with WithAlgorithms")
-		}
-		if _, ok := allowedSigningAlgorithms[algorithm]; !ok {
-			return fmt.Errorf("unsupported signature algorithm: %s", algorithm)
-		}
-		v.allowedAlgorithms = []SignatureAlgorithm{algorithm}
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 // WithAlgorithms sets multiple signature algorithms that tokens may use.
@@ -55,21 +39,8 @@ func WithAlgorithm(algorithm SignatureAlgorithm) Option {
 // Supported algorithms: RS256, RS384, RS512, ES256, ES384, ES512,
 // PS256, PS384, PS512, HS256, HS384, HS512, EdDSA.
 func WithAlgorithms(algorithms []SignatureAlgorithm) Option {
-	return func(v *Validator) error {
-		if len(v.allowedAlgorithms) > 0 {
-			return errors.New("cannot use WithAlgorithms with WithAlgorithm")
-		}
-		if len(algorithms) == 0 {
-			return errors.New("algorithms list cannot be empty")
-		}
-		for i, alg := range algorithms {
-			if _, ok := allowedSigningAlgorithms[alg]; !ok {
-				return fmt.Errorf("unsupported signature algorithm at index %d: %s", i, alg)
-			}
-		}
-		v.allowedAlgorithms = algorithms
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 // WithIssuer sets a single expected issuer claim (iss) for token validation.
@@ -79,22 +50,9 @@ func WithAlgorithms(algorithms []SignatureAlgorithm) Option {
 // different issuer will be rejected.
 //
 // Cannot be used with WithIssuersResolver.
-func WithIssuer(issuerURL string) Option {
-	return func(v *Validator) error {
-		if issuerURL == "" {
-			return errors.New("issuer cannot be empty")
-		}
-		if v.issuersResolver != nil {
-			return errors.New("cannot use WithIssuer with WithIssuersResolver")
-		}
-		// Optional: Validate URL format
-		if _, err := url.Parse(issuerURL); err != nil {
-			return fmt.Errorf("invalid issuer URL: %w", err)
-		}
-		v.expectedIssuers = []string{issuerURL}
-		return nil
-	}
-}
+func WithIssuer(issuerURL string) Option { _ = "STUB: not implemented"; return *new(Option) }
+
+// Optional: Validate URL format
 
 // WithIssuers sets multiple expected issuer claims (iss) for token validation.
 // This is a required option (use either WithIssuer, WithIssuers, or WithIssuersResolver, not multiple).
@@ -103,27 +61,9 @@ func WithIssuer(issuerURL string) Option {
 // any matching issuer will be rejected.
 //
 // Cannot be used with WithIssuersResolver.
-func WithIssuers(issuers []string) Option {
-	return func(v *Validator) error {
-		if len(issuers) == 0 {
-			return errors.New("issuers cannot be empty")
-		}
-		if v.issuersResolver != nil {
-			return errors.New("cannot use WithIssuers with WithIssuersResolver")
-		}
-		for i, iss := range issuers {
-			if iss == "" {
-				return fmt.Errorf("issuer at index %d cannot be empty", i)
-			}
-			// Validate URL format
-			if _, err := url.Parse(iss); err != nil {
-				return fmt.Errorf("invalid issuer URL at index %d: %w", i, err)
-			}
-		}
-		v.expectedIssuers = issuers
-		return nil
-	}
-}
+func WithIssuers(issuers []string) Option { _ = "STUB: not implemented"; return *new(Option) }
+
+// Validate URL format
 
 // WithIssuersResolver sets a dynamic issuer resolution function for token validation.
 // This option allows issuers to be determined at request time based on the request context.
@@ -171,16 +111,8 @@ func WithIssuers(issuers []string) Option {
 //	    // ... other options
 //	)
 func WithIssuersResolver(resolver func(ctx context.Context) ([]string, error)) Option {
-	return func(v *Validator) error {
-		if resolver == nil {
-			return errors.New("resolver cannot be nil")
-		}
-		if len(v.expectedIssuers) > 0 {
-			return errors.New("cannot use WithIssuersResolver with WithIssuer/WithIssuers")
-		}
-		v.issuersResolver = resolver
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 // WithAudience sets a single expected audience claim (aud) for token validation.
@@ -188,35 +120,14 @@ func WithIssuersResolver(resolver func(ctx context.Context) ([]string, error)) O
 //
 // The audience should match one of the aud claims in the JWT. Tokens without
 // a matching audience will be rejected.
-func WithAudience(audience string) Option {
-	return func(v *Validator) error {
-		if audience == "" {
-			return errors.New("audience cannot be empty")
-		}
-		v.expectedAudiences = []string{audience}
-		return nil
-	}
-}
+func WithAudience(audience string) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithAudiences sets multiple expected audience claims (aud) for token validation.
 // This is a required option (use either WithAudience or WithAudiences, not both).
 //
 // The token must contain at least one of the specified audiences. Tokens without
 // any matching audience will be rejected.
-func WithAudiences(audiences []string) Option {
-	return func(v *Validator) error {
-		if len(audiences) == 0 {
-			return errors.New("audiences cannot be empty")
-		}
-		for i, aud := range audiences {
-			if aud == "" {
-				return fmt.Errorf("audience at index %d cannot be empty", i)
-			}
-		}
-		v.expectedAudiences = audiences
-		return nil
-	}
-}
+func WithAudiences(audiences []string) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithAllowedClockSkew sets the allowed clock skew for time-based claims.
 //
@@ -224,13 +135,8 @@ func WithAudiences(audiences []string) Option {
 // to account for clock differences between systems. If not set, the default
 // is 0 (no clock skew allowed).
 func WithAllowedClockSkew(skew time.Duration) Option {
-	return func(v *Validator) error {
-		if skew < 0 {
-			return errors.New("clock skew cannot be negative")
-		}
-		v.allowedClockSkew = skew
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 // WithRegisteredClaimsValidator sets a validation function that runs against the
@@ -259,13 +165,8 @@ func WithAllowedClockSkew(skew time.Duration) Option {
 //	    }),
 //	)
 func WithRegisteredClaimsValidator(fn func(claims RegisteredClaims) error) Option {
-	return func(v *Validator) error {
-		if fn == nil {
-			return errors.New("registered claims validator function cannot be nil")
-		}
-		v.registeredClaimsValidator = fn
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 // WithCustomClaims sets a function that returns a CustomClaims object
@@ -292,18 +193,10 @@ func WithRegisteredClaimsValidator(fn func(claims RegisteredClaims) error) Optio
 //	    }),
 //	)
 func WithCustomClaims[T CustomClaims](f func() T) Option {
-	return func(v *Validator) error {
-		if f == nil {
-			return errors.New("custom claims function cannot be nil")
-		}
-
-		// Wrap to return interface type for internal storage
-		// Note: The function can return nil at runtime for conditional custom claims,
-		// which is handled by customClaimsExist() during validation
-		v.customClaims = func() CustomClaims {
-			return f()
-		}
-
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
+
+// Wrap to return interface type for internal storage
+// Note: The function can return nil at runtime for conditional custom claims,
+// which is handled by customClaimsExist() during validation

@@ -7,10 +7,10 @@
 package proto
 
 import (
+	sync "sync"
+
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
-	reflect "reflect"
-	sync "sync"
 )
 
 const (
@@ -29,44 +29,21 @@ type HelloRequest struct {
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 }
 
-func (x *HelloRequest) Reset() {
-	*x = HelloRequest{}
-	if protoimpl.UnsafeEnabled {
-		mi := &file_proto_greeter_proto_msgTypes[0]
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		ms.StoreMessageInfo(mi)
-	}
-}
+func (x *HelloRequest) Reset() { _ = "STUB: not implemented"; return }
 
-func (x *HelloRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
+func (x *HelloRequest) String() string { _ = "STUB: not implemented"; return "" }
 
-func (*HelloRequest) ProtoMessage() {}
+func (*HelloRequest) ProtoMessage() { _ = "STUB: not implemented"; return }
 
 func (x *HelloRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_greeter_proto_msgTypes[0]
-	if protoimpl.UnsafeEnabled && x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
+	_ = "STUB: not implemented"
+	return *new(protoreflect.Message)
 }
 
 // Deprecated: Use HelloRequest.ProtoReflect.Descriptor instead.
-func (*HelloRequest) Descriptor() ([]byte, []int) {
-	return file_proto_greeter_proto_rawDescGZIP(), []int{0}
-}
+func (*HelloRequest) Descriptor() ([]byte, []int) { _ = "STUB: not implemented"; return nil, nil }
 
-func (x *HelloRequest) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
+func (x *HelloRequest) GetName() string { _ = "STUB: not implemented"; return "" }
 
 // The response message containing the greetings.
 type HelloReply struct {
@@ -78,51 +55,23 @@ type HelloReply struct {
 	AuthenticatedAs string `protobuf:"bytes,2,opt,name=authenticated_as,json=authenticatedAs,proto3" json:"authenticated_as,omitempty"`
 }
 
-func (x *HelloReply) Reset() {
-	*x = HelloReply{}
-	if protoimpl.UnsafeEnabled {
-		mi := &file_proto_greeter_proto_msgTypes[1]
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		ms.StoreMessageInfo(mi)
-	}
-}
+func (x *HelloReply) Reset() { _ = "STUB: not implemented"; return }
 
-func (x *HelloReply) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
+func (x *HelloReply) String() string { _ = "STUB: not implemented"; return "" }
 
-func (*HelloReply) ProtoMessage() {}
+func (*HelloReply) ProtoMessage() { _ = "STUB: not implemented"; return }
 
 func (x *HelloReply) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_greeter_proto_msgTypes[1]
-	if protoimpl.UnsafeEnabled && x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
+	_ = "STUB: not implemented"
+	return *new(protoreflect.Message)
 }
 
 // Deprecated: Use HelloReply.ProtoReflect.Descriptor instead.
-func (*HelloReply) Descriptor() ([]byte, []int) {
-	return file_proto_greeter_proto_rawDescGZIP(), []int{1}
-}
+func (*HelloReply) Descriptor() ([]byte, []int) { _ = "STUB: not implemented"; return nil, nil }
 
-func (x *HelloReply) GetMessage() string {
-	if x != nil {
-		return x.Message
-	}
-	return ""
-}
+func (x *HelloReply) GetMessage() string { _ = "STUB: not implemented"; return "" }
 
-func (x *HelloReply) GetAuthenticatedAs() string {
-	if x != nil {
-		return x.AuthenticatedAs
-	}
-	return ""
-}
+func (x *HelloReply) GetAuthenticatedAs() string { _ = "STUB: not implemented"; return "" }
 
 // Health check request.
 type HealthCheckRequest struct {
@@ -131,37 +80,19 @@ type HealthCheckRequest struct {
 	unknownFields protoimpl.UnknownFields
 }
 
-func (x *HealthCheckRequest) Reset() {
-	*x = HealthCheckRequest{}
-	if protoimpl.UnsafeEnabled {
-		mi := &file_proto_greeter_proto_msgTypes[2]
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		ms.StoreMessageInfo(mi)
-	}
-}
+func (x *HealthCheckRequest) Reset() { _ = "STUB: not implemented"; return }
 
-func (x *HealthCheckRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
+func (x *HealthCheckRequest) String() string { _ = "STUB: not implemented"; return "" }
 
-func (*HealthCheckRequest) ProtoMessage() {}
+func (*HealthCheckRequest) ProtoMessage() { _ = "STUB: not implemented"; return }
 
 func (x *HealthCheckRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_greeter_proto_msgTypes[2]
-	if protoimpl.UnsafeEnabled && x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
+	_ = "STUB: not implemented"
+	return *new(protoreflect.Message)
 }
 
 // Deprecated: Use HealthCheckRequest.ProtoReflect.Descriptor instead.
-func (*HealthCheckRequest) Descriptor() ([]byte, []int) {
-	return file_proto_greeter_proto_rawDescGZIP(), []int{2}
-}
+func (*HealthCheckRequest) Descriptor() ([]byte, []int) { _ = "STUB: not implemented"; return nil, nil }
 
 // Health check response.
 type HealthCheckReply struct {
@@ -172,44 +103,21 @@ type HealthCheckReply struct {
 	Status string `protobuf:"bytes,1,opt,name=status,proto3" json:"status,omitempty"`
 }
 
-func (x *HealthCheckReply) Reset() {
-	*x = HealthCheckReply{}
-	if protoimpl.UnsafeEnabled {
-		mi := &file_proto_greeter_proto_msgTypes[3]
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		ms.StoreMessageInfo(mi)
-	}
-}
+func (x *HealthCheckReply) Reset() { _ = "STUB: not implemented"; return }
 
-func (x *HealthCheckReply) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
+func (x *HealthCheckReply) String() string { _ = "STUB: not implemented"; return "" }
 
-func (*HealthCheckReply) ProtoMessage() {}
+func (*HealthCheckReply) ProtoMessage() { _ = "STUB: not implemented"; return }
 
 func (x *HealthCheckReply) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_greeter_proto_msgTypes[3]
-	if protoimpl.UnsafeEnabled && x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
+	_ = "STUB: not implemented"
+	return *new(protoreflect.Message)
 }
 
 // Deprecated: Use HealthCheckReply.ProtoReflect.Descriptor instead.
-func (*HealthCheckReply) Descriptor() ([]byte, []int) {
-	return file_proto_greeter_proto_rawDescGZIP(), []int{3}
-}
+func (*HealthCheckReply) Descriptor() ([]byte, []int) { _ = "STUB: not implemented"; return nil, nil }
 
-func (x *HealthCheckReply) GetStatus() string {
-	if x != nil {
-		return x.Status
-	}
-	return ""
-}
+func (x *HealthCheckReply) GetStatus() string { _ = "STUB: not implemented"; return "" }
 
 var File_proto_greeter_proto protoreflect.FileDescriptor
 
@@ -249,12 +157,7 @@ var (
 	file_proto_greeter_proto_rawDescData = file_proto_greeter_proto_rawDesc
 )
 
-func file_proto_greeter_proto_rawDescGZIP() []byte {
-	file_proto_greeter_proto_rawDescOnce.Do(func() {
-		file_proto_greeter_proto_rawDescData = protoimpl.X.CompressGZIP(file_proto_greeter_proto_rawDescData)
-	})
-	return file_proto_greeter_proto_rawDescData
-}
+func file_proto_greeter_proto_rawDescGZIP() []byte { _ = "STUB: not implemented"; return nil }
 
 var file_proto_greeter_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_proto_greeter_proto_goTypes = []interface{}{
@@ -275,77 +178,5 @@ var file_proto_greeter_proto_depIdxs = []int32{
 	0, // [0:0] is the sub-list for field type_name
 }
 
-func init() { file_proto_greeter_proto_init() }
-func file_proto_greeter_proto_init() {
-	if File_proto_greeter_proto != nil {
-		return
-	}
-	if !protoimpl.UnsafeEnabled {
-		file_proto_greeter_proto_msgTypes[0].Exporter = func(v interface{}, i int) interface{} {
-			switch v := v.(*HelloRequest); i {
-			case 0:
-				return &v.state
-			case 1:
-				return &v.sizeCache
-			case 2:
-				return &v.unknownFields
-			default:
-				return nil
-			}
-		}
-		file_proto_greeter_proto_msgTypes[1].Exporter = func(v interface{}, i int) interface{} {
-			switch v := v.(*HelloReply); i {
-			case 0:
-				return &v.state
-			case 1:
-				return &v.sizeCache
-			case 2:
-				return &v.unknownFields
-			default:
-				return nil
-			}
-		}
-		file_proto_greeter_proto_msgTypes[2].Exporter = func(v interface{}, i int) interface{} {
-			switch v := v.(*HealthCheckRequest); i {
-			case 0:
-				return &v.state
-			case 1:
-				return &v.sizeCache
-			case 2:
-				return &v.unknownFields
-			default:
-				return nil
-			}
-		}
-		file_proto_greeter_proto_msgTypes[3].Exporter = func(v interface{}, i int) interface{} {
-			switch v := v.(*HealthCheckReply); i {
-			case 0:
-				return &v.state
-			case 1:
-				return &v.sizeCache
-			case 2:
-				return &v.unknownFields
-			default:
-				return nil
-			}
-		}
-	}
-	type x struct{}
-	out := protoimpl.TypeBuilder{
-		File: protoimpl.DescBuilder{
-			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: file_proto_greeter_proto_rawDesc,
-			NumEnums:      0,
-			NumMessages:   4,
-			NumExtensions: 0,
-			NumServices:   1,
-		},
-		GoTypes:           file_proto_greeter_proto_goTypes,
-		DependencyIndexes: file_proto_greeter_proto_depIdxs,
-		MessageInfos:      file_proto_greeter_proto_msgTypes,
-	}.Build()
-	File_proto_greeter_proto = out.File
-	file_proto_greeter_proto_rawDesc = nil
-	file_proto_greeter_proto_goTypes = nil
-	file_proto_greeter_proto_depIdxs = nil
-}
+func init()                          { file_proto_greeter_proto_init() }
+func file_proto_greeter_proto_init() { _ = "STUB: not implemented"; return }

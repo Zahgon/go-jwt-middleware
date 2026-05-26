@@ -27,11 +27,13 @@ type validatorAdapter struct {
 }
 
 func (v *validatorAdapter) ValidateToken(ctx context.Context, token string) (any, error) {
-	return v.validator.ValidateToken(ctx, token)
+	_ = "STUB: not implemented"
+	return *new(any), nil
 }
 
 func (v *validatorAdapter) ValidateDPoPProof(ctx context.Context, proofString string) (core.DPoPProofClaims, error) {
-	return v.validator.ValidateDPoPProof(ctx, proofString)
+	_ = "STUB: not implemented"
+	return *new(core.DPoPProofClaims), nil
 }
 
 // Sentinel errors for configuration validation.
@@ -64,15 +66,7 @@ var (
 //	    grpc.WithLogger(logger),
 //	    grpc.WithCredentialsOptional(true),
 //	)
-func WithValidator(v *validator.Validator) Option {
-	return func(i *JWTInterceptor) error {
-		if v == nil {
-			return ErrValidatorNil
-		}
-		i.validator = v
-		return nil
-	}
-}
+func WithValidator(v *validator.Validator) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithCredentialsOptional allows requests without JWT tokens to proceed.
 // When set to true, requests without tokens will not return an error,
@@ -86,12 +80,7 @@ func WithValidator(v *validator.Validator) Option {
 //	    grpc.WithValidator(validator),
 //	    grpc.WithCredentialsOptional(true),
 //	)
-func WithCredentialsOptional(optional bool) Option {
-	return func(i *JWTInterceptor) error {
-		i.credentialsOptional = optional
-		return nil
-	}
-}
+func WithCredentialsOptional(optional bool) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithLogger sets an optional logger for the interceptor.
 // The logger will be used throughout the validation flow in both interceptor and core.
@@ -104,39 +93,18 @@ func WithCredentialsOptional(optional bool) Option {
 //	    grpc.WithValidator(validator),
 //	    grpc.WithLogger(slog.Default()),
 //	)
-func WithLogger(logger Logger) Option {
-	return func(i *JWTInterceptor) error {
-		if logger == nil {
-			return ErrLoggerNil
-		}
-		i.logger = logger
-		return nil
-	}
-}
+func WithLogger(logger Logger) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithTokenExtractor sets a custom token extractor function.
 // Default is MetadataTokenExtractor which extracts from "authorization" metadata.
 func WithTokenExtractor(extractor TokenExtractor) Option {
-	return func(i *JWTInterceptor) error {
-		if extractor == nil {
-			return ErrTokenExtractorNil
-		}
-		i.tokenExtractor = extractor
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 // WithErrorHandler sets a custom error handler function.
 // Default is DefaultErrorHandler which maps errors to gRPC status codes.
-func WithErrorHandler(handler ErrorHandler) Option {
-	return func(i *JWTInterceptor) error {
-		if handler == nil {
-			return ErrErrorHandlerNil
-		}
-		i.errorHandler = handler
-		return nil
-	}
-}
+func WithErrorHandler(handler ErrorHandler) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithExcludedMethods excludes specific gRPC methods from JWT validation.
 // Methods should be provided in the format: "/package.Service/Method"
@@ -150,17 +118,7 @@ func WithErrorHandler(handler ErrorHandler) Option {
 //	    "/myapp.MyService/PublicMethod",
 //	    "/grpc.health.v1.Health/Check",
 //	)
-func WithExcludedMethods(methods ...string) Option {
-	return func(i *JWTInterceptor) error {
-		if i.excludedMethods == nil {
-			i.excludedMethods = make(map[string]struct{})
-		}
-		for _, method := range methods {
-			i.excludedMethods[method] = struct{}{}
-		}
-		return nil
-	}
-}
+func WithExcludedMethods(methods ...string) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithExclusionHandler sets a function that dynamically determines whether a gRPC
 // method should be excluded from JWT validation. The handler receives the full method
@@ -178,11 +136,6 @@ func WithExcludedMethods(methods ...string) Option {
 //	    return strings.HasPrefix(method, "/grpc.health.")
 //	})
 func WithExclusionHandler(handler ExclusionHandler) Option {
-	return func(i *JWTInterceptor) error {
-		if handler == nil {
-			return ErrExclusionHandlerNil
-		}
-		i.exclusionHandler = handler
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }

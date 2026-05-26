@@ -41,42 +41,48 @@ type DPoPProofClaims struct {
 // GetJTI returns the unique identifier (jti) of the DPoP proof.
 // This method implements the core.DPoPProofClaims interface.
 func (d *DPoPProofClaims) GetJTI() string {
-	return d.JTI
+	_ = "STUB: not implemented"
+
+	// GetHTM returns the HTTP method (htm) from the DPoP proof.
+	// This method implements the core.DPoPProofClaims interface.
+	return ""
 }
 
-// GetHTM returns the HTTP method (htm) from the DPoP proof.
-// This method implements the core.DPoPProofClaims interface.
 func (d *DPoPProofClaims) GetHTM() string {
-	return d.HTM
+	_ = "STUB: not implemented"
+
+	// GetHTU returns the HTTP URI (htu) from the DPoP proof.
+	// This method implements the core.DPoPProofClaims interface.
+	return ""
 }
 
-// GetHTU returns the HTTP URI (htu) from the DPoP proof.
-// This method implements the core.DPoPProofClaims interface.
 func (d *DPoPProofClaims) GetHTU() string {
-	return d.HTU
+	_ = "STUB: not implemented"
+
+	// GetIAT returns the issued-at timestamp (iat) from the DPoP proof.
+	// This method implements the core.DPoPProofClaims interface.
+	return ""
 }
 
-// GetIAT returns the issued-at timestamp (iat) from the DPoP proof.
-// This method implements the core.DPoPProofClaims interface.
 func (d *DPoPProofClaims) GetIAT() int64 {
-	return d.IAT
+	_ = "STUB: not implemented"
+
+	// GetPublicKeyThumbprint returns the calculated JKT from the DPoP proof's JWK.
+	// This method implements the core.DPoPProofClaims interface.
+	return 0
 }
 
-// GetPublicKeyThumbprint returns the calculated JKT from the DPoP proof's JWK.
-// This method implements the core.DPoPProofClaims interface.
-func (d *DPoPProofClaims) GetPublicKeyThumbprint() string {
-	return d.PublicKeyThumbprint
-}
+func (d *DPoPProofClaims) GetPublicKeyThumbprint() string { _ = "STUB: not implemented"; return "" }
 
 // GetPublicKey returns the public key from the DPoP proof's JWK.
 // This method implements the core.DPoPProofClaims interface.
 func (d *DPoPProofClaims) GetPublicKey() any {
-	return d.PublicKey
+	_ = "STUB: not implemented"
+
+	// GetATH returns the access token hash (ath) from the DPoP proof.
+	// This is an optional claim that binds the proof to a specific access token.
+	// This method implements the core.DPoPProofClaims interface.
+	return *new(any)
 }
 
-// GetATH returns the access token hash (ath) from the DPoP proof.
-// This is an optional claim that binds the proof to a specific access token.
-// This method implements the core.DPoPProofClaims interface.
-func (d *DPoPProofClaims) GetATH() string {
-	return d.ATH
-}
+func (d *DPoPProofClaims) GetATH() string { _ = "STUB: not implemented"; return "" }

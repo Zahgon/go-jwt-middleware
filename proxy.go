@@ -2,7 +2,6 @@ package jwtmiddleware
 
 import (
 	"net/http"
-	"strings"
 )
 
 // TrustedProxyConfig defines which reverse proxy headers to trust.
@@ -43,15 +42,7 @@ type TrustedProxyConfig struct {
 }
 
 // hasAnyTrustedHeaders returns true if any header trust flags are enabled
-func (c *TrustedProxyConfig) hasAnyTrustedHeaders() bool {
-	if c == nil {
-		return false
-	}
-	return c.TrustXForwardedProto ||
-		c.TrustXForwardedHost ||
-		c.TrustXForwardedPrefix ||
-		c.TrustForwarded
-}
+func (c *TrustedProxyConfig) hasAnyTrustedHeaders() bool { _ = "STUB: not implemented"; return false }
 
 // WithTrustedProxies configures trusted proxy headers for URL reconstruction.
 // Required when behind reverse proxies to correctly validate DPoP HTU claim.
@@ -69,13 +60,8 @@ func (c *TrustedProxyConfig) hasAnyTrustedHeaders() bool {
 //	    }),
 //	)
 func WithTrustedProxies(config *TrustedProxyConfig) Option {
-	return func(m *JWTMiddleware) error {
-		if config == nil {
-			return nil
-		}
-		m.trustedProxies = config
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 // WithStandardProxy configures trust for standard reverse proxies (Nginx, Apache, HAProxy).
@@ -95,12 +81,7 @@ func WithTrustedProxies(config *TrustedProxyConfig) Option {
 //	    jwtmiddleware.WithValidator(validator),
 //	    jwtmiddleware.WithStandardProxy(),
 //	)
-func WithStandardProxy() Option {
-	return WithTrustedProxies(&TrustedProxyConfig{
-		TrustXForwardedProto: true,
-		TrustXForwardedHost:  true,
-	})
-}
+func WithStandardProxy() Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithAPIGatewayProxy configures trust for API gateways (AWS API Gateway, Kong, Traefik).
 // Trusts X-Forwarded-Proto, X-Forwarded-Host, and X-Forwarded-Prefix headers.
@@ -120,13 +101,7 @@ func WithStandardProxy() Option {
 //	    jwtmiddleware.WithValidator(validator),
 //	    jwtmiddleware.WithAPIGatewayProxy(),
 //	)
-func WithAPIGatewayProxy() Option {
-	return WithTrustedProxies(&TrustedProxyConfig{
-		TrustXForwardedProto:  true,
-		TrustXForwardedHost:   true,
-		TrustXForwardedPrefix: true,
-	})
-}
+func WithAPIGatewayProxy() Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithRFC7239Proxy configures trust for RFC 7239 Forwarded header.
 // This is the most secure option if your proxy supports the structured Forwarded header.
@@ -143,11 +118,7 @@ func WithAPIGatewayProxy() Option {
 //	    jwtmiddleware.WithValidator(validator),
 //	    jwtmiddleware.WithRFC7239Proxy(),
 //	)
-func WithRFC7239Proxy() Option {
-	return WithTrustedProxies(&TrustedProxyConfig{
-		TrustForwarded: true,
-	})
-}
+func WithRFC7239Proxy() Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // reconstructRequestURL builds the full request URL for DPoP HTU validation.
 // It respects the TrustedProxyConfig to determine which headers to trust.
@@ -160,116 +131,41 @@ func WithRFC7239Proxy() Option {
 // - https://example.com:443/ → https://example.com/
 // - Non-standard ports are preserved: http://example.com:8080/ → http://example.com:8080/
 func reconstructRequestURL(r *http.Request, config *TrustedProxyConfig) string {
-	scheme := "https"
-	if r.TLS == nil {
-		scheme = "http"
-	}
-	host := r.Host
-	path := r.URL.Path
-	query := r.URL.RawQuery
-	pathPrefix := ""
-
-	// If no proxy config or all flags false, use request URL as-is (secure default)
-	if config == nil || !config.hasAnyTrustedHeaders() {
-		host = normalizePort(host, scheme)
-		url := scheme + "://" + host + path
-		if query != "" {
-			url += "?" + query
-		}
-		return url
-	}
-
-	forwardedScheme := ""
-	forwardedHost := ""
-
-	// 1. Try RFC 7239 Forwarded header (most secure, takes precedence)
-	if config.TrustForwarded {
-		if forwarded := r.Header.Get("Forwarded"); forwarded != "" {
-			forwardedScheme, forwardedHost = parseForwardedHeader(forwarded)
-			if forwardedScheme != "" {
-				scheme = forwardedScheme
-			}
-			if forwardedHost != "" {
-				host = forwardedHost
-			}
-		}
-	}
-
-	// 2. Try X-Forwarded-* headers (most common) - only if Forwarded didn't provide values
-	if config.TrustXForwardedProto && forwardedScheme == "" {
-		if proto := r.Header.Get("X-Forwarded-Proto"); proto != "" {
-			scheme = getLeftmost(proto)
-		}
-	}
-
-	if config.TrustXForwardedHost && forwardedHost == "" {
-		if hostHeader := r.Header.Get("X-Forwarded-Host"); hostHeader != "" {
-			host = getLeftmost(hostHeader)
-		}
-	}
-
-	if config.TrustXForwardedPrefix {
-		if prefix := r.Header.Get("X-Forwarded-Prefix"); prefix != "" {
-			pathPrefix = getLeftmost(prefix)
-			// Ensure prefix starts with / and doesn't end with /
-			if !strings.HasPrefix(pathPrefix, "/") {
-				pathPrefix = "/" + pathPrefix
-			}
-			pathPrefix = strings.TrimSuffix(pathPrefix, "/")
-		}
-	}
-
-	// 3. Normalize port based on scheme (strip default ports)
-	host = normalizePort(host, scheme)
-
-	// 4. Build reconstructed URL with optional prefix
-	fullPath := pathPrefix + path
-	reconstructed := scheme + "://" + host + fullPath
-	if query != "" {
-		reconstructed += "?" + query
-	}
-
-	return reconstructed
+	_ = "STUB: not implemented"
+	return ""
 }
+
+// If no proxy config or all flags false, use request URL as-is (secure default)
+
+// 1. Try RFC 7239 Forwarded header (most secure, takes precedence)
+
+// 2. Try X-Forwarded-* headers (most common) - only if Forwarded didn't provide values
+
+// Ensure prefix starts with / and doesn't end with /
+
+// 3. Normalize port based on scheme (strip default ports)
+
+// 4. Build reconstructed URL with optional prefix
 
 // getLeftmost extracts the leftmost value from a comma-separated header.
 // This handles multiple proxies: "value1, value2, value3" -> "value1"
 // The leftmost value is closest to the client.
-func getLeftmost(header string) string {
-	parts := strings.Split(header, ",")
-	if len(parts) == 0 {
-		return ""
-	}
-	return strings.TrimSpace(parts[0])
-}
+func getLeftmost(header string) string { _ = "STUB: not implemented"; return "" }
 
 // parseForwardedHeader parses RFC 7239 Forwarded header.
 // Example: "for=192.0.2.60;proto=https;host=api.example.com"
 // Returns extracted scheme and host.
 func parseForwardedHeader(forwarded string) (scheme, host string) {
+	_ = "STUB: not implemented"
 	// Handle multiple forwarded entries (leftmost is closest to client)
-	entries := strings.Split(forwarded, ",")
-	if len(entries) == 0 {
-		return "", ""
-	}
-
-	// Parse the first (leftmost) entry
-	entry := strings.TrimSpace(entries[0])
-	parts := strings.Split(entry, ";")
-
-	for _, part := range parts {
-		part = strings.TrimSpace(part)
-		if strings.HasPrefix(part, "proto=") {
-			scheme = strings.TrimPrefix(part, "proto=")
-			scheme = strings.Trim(scheme, `"`) // Remove quotes if present
-		} else if strings.HasPrefix(part, "host=") {
-			host = strings.TrimPrefix(part, "host=")
-			host = strings.Trim(host, `"`) // Remove quotes if present
-		}
-	}
-
-	return scheme, host
+	return "", ""
 }
+
+// Parse the first (leftmost) entry
+
+// Remove quotes if present
+
+// Remove quotes if present
 
 // normalizePort normalizes the host by stripping default ports per RFC 3986 Section 6.2.3.
 // This is required for DPoP HTU validation to avoid false mismatches on semantically equivalent URLs.
@@ -279,39 +175,21 @@ func parseForwardedHeader(forwarded string) (scheme, host string) {
 //   - https://example.com:443 → https://example.com
 //   - http://example.com:8080 → http://example.com:8080 (preserved)
 func normalizePort(host, scheme string) string {
+	_ = "STUB: not implemented"
 	// Split host and port
-	colonIdx := strings.LastIndex(host, ":")
-	if colonIdx == -1 {
-		// No port specified
-		return host
-	}
-
-	// Check for IPv6 addresses (contain brackets)
-	if strings.Contains(host, "[") {
-		// IPv6 address like [::1]:8080
-		closeBracketIdx := strings.Index(host, "]")
-		if closeBracketIdx == -1 || colonIdx < closeBracketIdx {
-			// Malformed or no port after bracket
-			return host
-		}
-		port := host[colonIdx+1:]
-		hostPart := host[:colonIdx]
-
-		// Strip default ports
-		if (scheme == "http" && port == "80") || (scheme == "https" && port == "443") {
-			return hostPart
-		}
-		return host
-	}
-
-	// IPv4 or hostname
-	port := host[colonIdx+1:]
-	hostPart := host[:colonIdx]
-
-	// Strip default ports
-	if (scheme == "http" && port == "80") || (scheme == "https" && port == "443") {
-		return hostPart
-	}
-
-	return host
+	return ""
 }
+
+// No port specified
+
+// Check for IPv6 addresses (contain brackets)
+
+// IPv6 address like [::1]:8080
+
+// Malformed or no port after bracket
+
+// Strip default ports
+
+// IPv4 or hostname
+
+// Strip default ports

@@ -3,9 +3,6 @@ package grpc
 import (
 	"context"
 	"errors"
-	"strings"
-
-	"google.golang.org/grpc/metadata"
 )
 
 // TokenExtractor extracts JWT tokens from gRPC metadata.
@@ -36,32 +33,12 @@ var (
 //   - (token, nil) when a valid Bearer token is extracted.
 //   - ("", error) when the authorization header is malformed.
 func MetadataTokenExtractor(ctx context.Context) (string, error) {
-	md, ok := metadata.FromIncomingContext(ctx)
-	if !ok {
-		return "", nil // No metadata - let core handle based on credentialsOptional
-	}
-
-	authHeaders := md.Get("authorization")
-	if len(authHeaders) == 0 {
-		return "", nil // No auth header - let core handle based on credentialsOptional
-	}
-
-	if len(authHeaders) > 1 {
-		return "", ErrMultipleAuthHeaders
-	}
-
-	authHeader := authHeaders[0]
-
-	// Parse "Bearer <token>"
-	parts := strings.Fields(authHeader)
-	if len(parts) != 2 {
-		return "", ErrInvalidAuthFormat
-	}
-
-	scheme := strings.ToLower(parts[0])
-	if scheme != "bearer" {
-		return "", ErrUnsupportedScheme
-	}
-
-	return parts[1], nil
+	_ = "STUB: not implemented"
+	return "", nil
 }
+
+// No metadata - let core handle based on credentialsOptional
+
+// No auth header - let core handle based on credentialsOptional
+
+// Parse "Bearer <token>"

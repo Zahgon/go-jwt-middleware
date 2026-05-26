@@ -25,10 +25,12 @@ type CustomClaimsExample struct {
 
 // Validate implements validator.CustomClaims.
 func (c *CustomClaimsExample) Validate(ctx context.Context) error {
+	_ = "STUB: not implemented"
+
+	// handler demonstrates accessing both JWT claims and DPoP context
 	return nil
 }
 
-// handler demonstrates accessing both JWT claims and DPoP context
 var handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 	// Get JWT claims
 	claims, err := jwtmiddleware.GetClaims[*validator.ValidatedClaims](r.Context())
@@ -73,50 +75,27 @@ var handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 	w.Write(payload)
 })
 
-func setupHandler() http.Handler {
-	keyFunc := func(ctx context.Context) (any, error) {
-		return signingKey, nil
-	}
+func setupHandler() http.Handler { _ = "STUB: not implemented"; return *new(http.Handler) }
 
-	// Set up the validator.
-	// The same validator instance will be used for both JWT validation and DPoP proof validation.
-	jwtValidator, err := validator.New(
-		validator.WithKeyFunc(keyFunc),
-		validator.WithAlgorithm(validator.HS256),
-		validator.WithIssuer(issuer),
-		validator.WithAudiences(audience),
-		validator.WithCustomClaims(func() *CustomClaimsExample {
-			return &CustomClaimsExample{}
-		}),
-		validator.WithAllowedClockSkew(30*time.Second),
-	)
-	if err != nil {
-		log.Fatalf("failed to set up the validator: %v", err)
-	}
+// Set up the validator.
+// The same validator instance will be used for both JWT validation and DPoP proof validation.
 
-	// Set up the middleware with DPoP support.
-	// WithValidator automatically detects that jwtValidator supports DPoP
-	// (has ValidateDPoPProof method) and enables DPoP validation.
-	// By default, DPoP mode is "allowed" which means both Bearer and DPoP tokens are accepted.
-	middleware, err := jwtmiddleware.New(
-		jwtmiddleware.WithValidator(jwtValidator), // Automatically enables JWT + DPoP!
+// Set up the middleware with DPoP support.
+// WithValidator automatically detects that jwtValidator supports DPoP
+// (has ValidateDPoPProof method) and enables DPoP validation.
+// By default, DPoP mode is "allowed" which means both Bearer and DPoP tokens are accepted.
 
-		// Optional: Configure DPoP mode
-		// - jwtmiddleware.DPoPAllowed (default): Accept both Bearer and DPoP tokens
-		// - jwtmiddleware.DPoPRequired: Only accept DPoP tokens (reject Bearer tokens)
-		// - jwtmiddleware.DPoPDisabled: Only accept Bearer tokens (reject DPoP tokens)
-		// jwtmiddleware.WithDPoPMode(jwtmiddleware.DPoPRequired),
+// Automatically enables JWT + DPoP!
 
-		// Optional: Configure time constraints
-		jwtmiddleware.WithDPoPProofOffset(5*time.Minute), // DPoP proof must be issued within last 5 minutes (default: 300s)
-		jwtmiddleware.WithDPoPIATLeeway(5*time.Second),   // Allow 5 seconds clock skew for iat validation (default: 5s)
-	)
-	if err != nil {
-		log.Fatalf("failed to set up the middleware: %v", err)
-	}
+// Optional: Configure DPoP mode
+// - jwtmiddleware.DPoPAllowed (default): Accept both Bearer and DPoP tokens
+// - jwtmiddleware.DPoPRequired: Only accept DPoP tokens (reject Bearer tokens)
+// - jwtmiddleware.DPoPDisabled: Only accept Bearer tokens (reject DPoP tokens)
+// jwtmiddleware.WithDPoPMode(jwtmiddleware.DPoPRequired),
 
-	return middleware.CheckJWT(handler)
-}
+// Optional: Configure time constraints
+// DPoP proof must be issued within last 5 minutes (default: 300s)
+// Allow 5 seconds clock skew for iat validation (default: 5s)
 
 func main() {
 	mainHandler := setupHandler()

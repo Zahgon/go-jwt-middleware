@@ -49,29 +49,11 @@ type Core struct {
 // The returned claims (any) should be type-asserted by the caller
 // to the expected claims type (typically *validator.ValidatedClaims).
 func (c *Core) CheckToken(ctx context.Context, token string) (any, error) {
+	_ = "STUB: not implemented"
 	// Handle empty token case
-	if token == "" {
-		if c.credentialsOptional {
-			c.logDebug("No token provided, but credentials are optional")
-			return nil, nil
-		}
-
-		c.logWarn("No token provided and credentials are required")
-		return nil, ErrJWTMissing
-	}
-
-	// Validate token
-	start := time.Now()
-	claims, err := c.validator.ValidateToken(ctx, token)
-	duration := time.Since(start)
-
-	if err != nil {
-		c.logError("Token validation failed", "error", err, "duration", duration)
-		return nil, err
-	}
-
-	// Success
-	c.logDebug("Token validated successfully", "duration", duration)
-
-	return claims, nil
+	return *new(any), nil
 }
+
+// Validate token
+
+// Success

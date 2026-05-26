@@ -20,11 +20,13 @@ type validatorAdapter struct {
 }
 
 func (v *validatorAdapter) ValidateToken(ctx context.Context, token string) (any, error) {
-	return v.validator.ValidateToken(ctx, token)
+	_ = "STUB: not implemented"
+	return *new(any), nil
 }
 
 func (v *validatorAdapter) ValidateDPoPProof(ctx context.Context, proofString string) (core.DPoPProofClaims, error) {
-	return v.validator.ValidateDPoPProof(ctx, proofString)
+	_ = "STUB: not implemented"
+	return *new(core.DPoPProofClaims), nil
 }
 
 // WithValidator configures the middleware with a JWT validator.
@@ -39,88 +41,35 @@ func (v *validatorAdapter) ValidateDPoPProof(ctx context.Context, proofString st
 //	middleware, err := jwtmiddleware.New(
 //	    jwtmiddleware.WithValidator(validator),
 //	)
-func WithValidator(v *validator.Validator) Option {
-	return func(m *JWTMiddleware) error {
-		if v == nil {
-			return ErrValidatorNil
-		}
+func WithValidator(v *validator.Validator) Option { _ = "STUB: not implemented"; return *new(Option) }
 
-		// Store the validator instance
-		m.validator = v
-
-		return nil
-	}
-}
+// Store the validator instance
 
 // WithCredentialsOptional sets whether credentials are optional.
 // If set to true, an empty token will be considered valid.
 //
 // Default: false (credentials required)
-func WithCredentialsOptional(value bool) Option {
-	return func(m *JWTMiddleware) error {
-		m.credentialsOptional = value
-		return nil
-	}
-}
+func WithCredentialsOptional(value bool) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithValidateOnOptions sets whether OPTIONS requests should have their JWT validated.
 //
 // Default: true (OPTIONS requests are validated)
-func WithValidateOnOptions(value bool) Option {
-	return func(m *JWTMiddleware) error {
-		m.validateOnOptions = value
-		return nil
-	}
-}
+func WithValidateOnOptions(value bool) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithErrorHandler sets the handler called when errors occur during JWT validation.
 // See the ErrorHandler type for more information.
 //
 // Default: DefaultErrorHandler
-func WithErrorHandler(h ErrorHandler) Option {
-	return func(m *JWTMiddleware) error {
-		if h == nil {
-			return ErrErrorHandlerNil
-		}
-		m.errorHandler = h
-		return nil
-	}
-}
+func WithErrorHandler(h ErrorHandler) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithTokenExtractor sets the function to extract the JWT from the request.
 //
 // Default: AuthHeaderTokenExtractor
-func WithTokenExtractor(e TokenExtractor) Option {
-	return func(m *JWTMiddleware) error {
-		if e == nil {
-			return ErrTokenExtractorNil
-		}
-		m.tokenExtractor = e
-		return nil
-	}
-}
+func WithTokenExtractor(e TokenExtractor) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithExclusionUrls configures URL patterns to exclude from JWT validation.
 // URLs can be full URLs or just paths.
-func WithExclusionUrls(exclusions []string) Option {
-	return func(m *JWTMiddleware) error {
-		if len(exclusions) == 0 {
-			return ErrExclusionUrlsEmpty
-		}
-		m.exclusionURLHandler = func(r *http.Request) bool {
-			requestFullURL := r.URL.String()
-			requestPath := r.URL.Path
-
-			for _, exclusion := range exclusions {
-				if requestFullURL == exclusion || requestPath == exclusion {
-					return true
-				}
-			}
-			return false
-		}
-		return nil
-	}
-}
+func WithExclusionUrls(exclusions []string) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithLogger sets an optional logger for the middleware.
 // The logger will be used throughout the validation flow in both middleware and core.
@@ -133,15 +82,7 @@ func WithExclusionUrls(exclusions []string) Option {
 //	    jwtmiddleware.WithValidateToken(validator.ValidateToken),
 //	    jwtmiddleware.WithLogger(slog.Default()),
 //	)
-func WithLogger(logger Logger) Option {
-	return func(m *JWTMiddleware) error {
-		if logger == nil {
-			return ErrLoggerNil
-		}
-		m.logger = logger
-		return nil
-	}
-}
+func WithLogger(logger Logger) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithDPoPHeaderExtractor sets a custom DPoP header extractor.
 // Optional - defaults to extracting from the "DPoP" HTTP header per RFC 9449.
@@ -161,13 +102,8 @@ func WithLogger(logger Logger) Option {
 //	    }),
 //	)
 func WithDPoPHeaderExtractor(extractor func(*http.Request) (string, error)) Option {
-	return func(m *JWTMiddleware) error {
-		if extractor == nil {
-			return ErrDPoPHeaderExtractorNil
-		}
-		m.dpopHeaderExtractor = extractor
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 // WithDPoPMode sets the DPoP operational mode.
@@ -183,12 +119,7 @@ func WithDPoPHeaderExtractor(extractor func(*http.Request) (string, error)) Opti
 //	    jwtmiddleware.WithValidator(validator),
 //	    jwtmiddleware.WithDPoPMode(core.DPoPRequired), // Require DPoP
 //	)
-func WithDPoPMode(mode core.DPoPMode) Option {
-	return func(m *JWTMiddleware) error {
-		m.dpopMode = &mode
-		return nil
-	}
-}
+func WithDPoPMode(mode core.DPoPMode) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithDPoPProofOffset sets the maximum age for DPoP proofs.
 // This determines how far in the past a DPoP proof's iat timestamp can be.
@@ -202,13 +133,8 @@ func WithDPoPMode(mode core.DPoPMode) Option {
 //	    jwtmiddleware.WithDPoPProofOffset(60 * time.Second), // Stricter: 60s
 //	)
 func WithDPoPProofOffset(offset time.Duration) Option {
-	return func(m *JWTMiddleware) error {
-		if offset < 0 {
-			return errors.New("DPoP proof offset cannot be negative")
-		}
-		m.dpopProofOffset = &offset
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 // WithDPoPIATLeeway sets the clock skew allowance for DPoP proof iat claims.
@@ -222,15 +148,7 @@ func WithDPoPProofOffset(offset time.Duration) Option {
 //	    jwtmiddleware.WithValidator(validator),
 //	    jwtmiddleware.WithDPoPIATLeeway(30 * time.Second), // More lenient: 30s
 //	)
-func WithDPoPIATLeeway(leeway time.Duration) Option {
-	return func(m *JWTMiddleware) error {
-		if leeway < 0 {
-			return errors.New("DPoP IAT leeway cannot be negative")
-		}
-		m.dpopIATLeeway = &leeway
-		return nil
-	}
-}
+func WithDPoPIATLeeway(leeway time.Duration) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // Sentinel errors for configuration validation
 var (
